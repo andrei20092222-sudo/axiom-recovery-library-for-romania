@@ -60,7 +60,7 @@ if portal_ready; then PORTAL_STATE=ok; else PORTAL_STATE=attention; fi
 /usr/local/sbin/prepper-build-catalog >/dev/null 2>&1 || true
 ZIM_COUNT="$(find /srv/prepper-library/kiwix -maxdepth 1 -type f -name '*.zim' | wc -l)"
 DOC_COUNT="$(find /srv/prepper-library/manuals -type f -name '*.pdf' | wc -l)"
-MAP_FILE=/srv/prepper-library/maps/north-america.pmtiles
+MAP_FILE=/srv/prepper-library/maps/romania.pmtiles
 MAP_PART="${MAP_FILE}.part"
 MAP_BYTES=0
 MAP_STATE=missing

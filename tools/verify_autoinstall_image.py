@@ -188,7 +188,7 @@ def main() -> int:
             assert "Raspberry Pi 3" in kiwix_start and "THREADS=2" in kiwix_start, (
                 "Pi 3 memory tuning is missing"
             )
-            assert "north-america-region.geojson" in installer, "map coverage is missing"
+            assert "romania-region.geojson" in installer, "map coverage is missing"
             assert "pmtiles-linux-arm64.tar.gz" in installer, "PMTiles CLI is missing"
             map_downloader = archive.read(
                 "prepper-pi4-image/scripts/prepper-download-maps"

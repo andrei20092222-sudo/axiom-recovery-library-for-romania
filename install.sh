@@ -65,7 +65,7 @@ install -m 0600 "${CONFIG_FILE}" /etc/prepper-library/config.env
 install -m 0644 "${PROJECT_DIR}/VERSION" /etc/prepper-library/version
 install -m 0644 "${PROJECT_DIR}/content/kiwix-manifest.csv" /etc/prepper-library/kiwix-manifest.csv
 install -m 0644 "${PROJECT_DIR}/content/documents-manifest.csv" /etc/prepper-library/documents-manifest.csv
-install -m 0644 "${PROJECT_DIR}/content/north-america-region.geojson" /etc/prepper-library/north-america-region.geojson
+install -m 0644 "${PROJECT_DIR}/content/romania-region.geojson" /etc/prepper-library/romania-region.geojson
 for portal_asset in index.html guide.html library.html style.css app.js library.js costa-logo.png; do
   install -m 0644 \
     "${PROJECT_DIR}/assets/portal/${portal_asset}" \

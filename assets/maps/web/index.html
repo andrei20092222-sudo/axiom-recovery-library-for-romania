@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#20272b">
-  <title>Offline North America Map · Costa Axiom</title>
+  <title>Offline Romania Map · Costa Axiom</title>
   <link rel="stylesheet" href="./vendor/maplibre-gl.css">
   <link rel="stylesheet" href="./map.css">
 </head>
@@ -15,8 +15,8 @@
     <div class="map-title">
       <img class="map-brand-logo" src="/costa-logo.png" alt="Costa">
       <div class="map-title-copy">
-        <strong>Offline North America Map</strong>
-        <span>United States, Canada, Mexico, Puerto Rico and U.S. territories</span>
+        <strong>Offline Romania Map</strong>
+        <span>Romania, Moldova and nearby border areas</span>
       </div>
     </div>
     <button id="places-button" type="button" aria-haspopup="dialog">Find</button>
@@ -24,21 +24,19 @@
   </header>
 
   <nav class="region-bar" aria-label="Map regions">
-    <button type="button" data-center="-98.5,39.5,3.4">Lower 48</button>
-    <button type="button" data-center="-151,64,4">Alaska</button>
-    <button type="button" data-center="-157.5,20.7,6">Hawaii</button>
-    <button type="button" data-center="-66.4,18.2,7">Puerto Rico</button>
-    <button type="button" data-center="-106,57,3">Canada</button>
-    <button type="button" data-center="-102,23.5,4">Mexico</button>
-  </nav>
+    <button type="button" data-center="25.0,45.9,6">Romania</button>
+    <button type="button" data-center="26.1,44.43,11">București</button>
+    <button type="button" data-center="23.6,46.77,11">Cluj-Napoca</button>
+    <button type="button" data-center="28.0,47.0,7">Moldova</button>
+    </nav>
 
   <main id="map" aria-label="Interactive offline map. Drag to move and pinch to zoom." tabindex="-1"></main>
 
   <details class="coordinate-panel">
     <summary>Go to coordinates</summary>
     <form id="coordinate-form" class="coordinate-form">
-      <label><span>Latitude</span><input id="latitude" inputmode="decimal" autocomplete="off" placeholder="40.7128" required aria-describedby="coordinate-help"></label>
-      <label><span>Longitude</span><input id="longitude" inputmode="decimal" autocomplete="off" placeholder="-74.0060" required aria-describedby="coordinate-help"></label>
+      <label><span>Latitude</span><input id="latitude" inputmode="decimal" autocomplete="off" placeholder="46.7712" required aria-describedby="coordinate-help"></label>
+      <label><span>Longitude</span><input id="longitude" inputmode="decimal" autocomplete="off" placeholder="23.5900" required aria-describedby="coordinate-help"></label>
       <button type="submit">Show location</button>
       <small id="coordinate-help">Decimal degrees, such as 40.7128 and -74.0060.</small>
     </form>

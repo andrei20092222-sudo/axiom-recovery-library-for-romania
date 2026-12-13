@@ -1,7 +1,7 @@
 import * as maplibregl from './vendor/maplibre-gl.js';
 import { layers, namedFlavor } from './vendor/basemaps.js';
 
-const archiveUrl = `${window.location.origin}/maps/data/north-america.pmtiles`;
+const archiveUrl = `${window.location.origin}/maps/data/romania.pmtiles`;
 const message = document.getElementById('map-message');
 const about = document.getElementById('about-dialog');
 const placesDialog = document.getElementById('places-dialog');
@@ -63,8 +63,8 @@ const startMap = () => {
 
   const map = new maplibregl.Map({
     container: 'map',
-    center: [-98.5, 39.5],
-    zoom: 3.4,
+    center: [25.0, 45.9],
+    zoom: 6,
     maxZoom: 15,
     hash: true,
     attributionControl: true,

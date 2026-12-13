@@ -12,8 +12,8 @@ install -d -m 0755 \
   /var/lib/prepper-library \
   /var/log/prepper-library
 
-install -m 0644 "${PROJECT_DIR}/content/north-america-region.geojson" \
-  /etc/prepper-library/north-america-region.geojson
+install -m 0644 "${PROJECT_DIR}/content/romania-region.geojson" \
+  /etc/prepper-library/romania-region.geojson
 install -m 0755 "${PROJECT_DIR}/scripts/prepper-download-maps" \
   /usr/local/sbin/prepper-download-maps
 install -m 0755 "${PROJECT_DIR}/scripts/prepper-healthcheck" \

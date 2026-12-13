@@ -2,9 +2,9 @@
 set -Eeuo pipefail
 
 DESTINATION=/srv/prepper-library/maps
-FINAL="${DESTINATION}/north-america.pmtiles"
+FINAL="${DESTINATION}/romania.pmtiles"
 PART="${FINAL}.part"
-REGION=/etc/prepper-library/north-america-region.geojson
+REGION=/etc/prepper-library/romania-region.geojson
 SOURCE_STATE=/var/lib/prepper-library/maps-source-url
 LOG=/var/log/prepper-library/maps-download.log
 FALLBACK_SOURCE=https://build.protomaps.com/20261012.pmtiles
