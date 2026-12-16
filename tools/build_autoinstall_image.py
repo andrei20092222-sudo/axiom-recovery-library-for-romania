@@ -27,7 +27,7 @@ def parser() -> argparse.ArgumentParser:
     result.add_argument("--project-dir", type=Path, required=True)
     result.add_argument("--credentials-file", type=Path, required=True)
     result.add_argument("--dependency-dir", type=Path)
-    result.add_argument("--country", default="US")
+    result.add_argument("--country", default="RO")
     result.add_argument(
         "--profile", choices=("core", "sd256", "sd512", "full"), default="full"
     )

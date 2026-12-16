@@ -323,6 +323,22 @@ code { padding: 2px 5px; background: rgba(4, 189, 232, .10); border-radius: 3px;
 .guide-links { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 18px; }
 .guide-links a { min-height: 44px; padding: 9px 13px; border: 1px solid #65b9cc; border-radius: 5px; display: inline-flex; align-items: center; color: #075f76; font-weight: 800; }
 
+.emergency { padding: 22px 24px; border-left: 5px solid var(--danger); background: #fdecea; display: grid; grid-template-columns: minmax(180px, 1fr) 2fr; gap: 24px; }
+.emergency ul { margin: 0; padding-left: 20px; }
+.emergency li + li { margin-top: 8px; }
+
+.power-panel { margin: 0 max(6vw, 24px) 28px; padding: 20px 24px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+.power-panel[hidden] { display: none; }
+.power-panel h2 { margin: 0 0 6px; }
+.power-pin { margin: 12px 0; display: flex; align-items: center; gap: 10px; }
+.power-pin[hidden] { display: none; }
+.power-pin input { min-height: 44px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 5px; font-size: 1rem; }
+.power-actions { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px; }
+.power-actions[hidden], .power-actions [hidden] { display: none; }
+.power-panel .button.secondary { color: var(--ink); border-color: var(--line); background: #fff; }
+.footer-button { min-height: 44px; padding: 8px 12px; border: 1px solid #5b6a70; border-radius: 5px; color: #d4e6ea; background: transparent; font: inherit; cursor: pointer; }
+.footer-button:hover { filter: brightness(1.2); }
+
 footer {
   padding: 22px max(6vw, 24px) max(22px, env(safe-area-inset-bottom));
   color: #d4e6ea;
@@ -340,6 +356,7 @@ footer {
   .grid { grid-template-columns: 1fr 1fr; }
   .quick-grid { grid-template-columns: 1fr 1fr; }
   .status-panel,
+  .emergency,
   .notice { grid-template-columns: 1fr; }
 }
 

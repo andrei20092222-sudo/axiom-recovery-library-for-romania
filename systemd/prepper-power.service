@@ -1,0 +1,16 @@
+[Unit]
+Description=Axiom portal power control (local only)
+After=local-fs.target
+
+[Service]
+ExecStart=/usr/local/sbin/prepper-power-serve
+Environment=PYTHONDONTWRITEBYTECODE=1
+NoNewPrivileges=true
+ProtectHome=yes
+PrivateTmp=yes
+IPAddressDeny=any
+IPAddressAllow=localhost
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

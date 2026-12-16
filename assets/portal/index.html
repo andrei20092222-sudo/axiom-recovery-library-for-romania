@@ -116,6 +116,18 @@
       </div>
     </section>
 
+    <section class="emergency" aria-labelledby="emergency-heading">
+      <div>
+        <p class="eyebrow">ROMÂNIA · URGENȚE</p>
+        <h2 id="emergency-heading">Emergency: call 112</h2>
+      </div>
+      <ul>
+        <li><strong>112</strong> is the single emergency number in Romania and across the EU (ambulance, fire, police, mountain rescue). Calls are free.</li>
+        <li>Say where you are, what happened, and how many people need help. Stay on the line until told otherwise.</li>
+        <li>This box provides Wi-Fi only, not phone service. If mobile coverage works, call 112 first, then use the guides here while you wait.</li>
+      </ul>
+    </section>
+
     <section class="notice" aria-labelledby="offline-heading">
       <div>
         <p class="eyebrow">IF YOUR IPHONE SAYS “NO INTERNET”</p>
@@ -135,8 +147,24 @@
     </section>
   </main>
 
+  <section class="power-panel" id="power-panel" aria-labelledby="power-heading" hidden>
+    <h2 id="power-heading">Power options</h2>
+    <p id="power-message" role="status">Choose what to do with this server.</p>
+    <div class="power-pin" id="power-pin-row" hidden>
+      <label for="power-pin">PIN</label>
+      <input id="power-pin" type="password" inputmode="numeric" autocomplete="off">
+    </div>
+    <div class="power-actions">
+      <button type="button" class="button secondary" data-power-action="poweroff">Shut down</button>
+      <button type="button" class="button secondary" data-power-action="reboot">Restart</button>
+      <button type="button" class="button urgent" id="power-confirm" hidden>Confirm</button>
+      <button type="button" class="button secondary" id="power-close">Close</button>
+    </div>
+  </section>
+
   <footer>
     <span>Costa · Axiom Offline Recovery Library</span>
+    <button type="button" class="footer-button" id="power-open">Power options</button>
     <span id="host-label">Local server</span>
   </footer>
   <script src="/app.js"></script>

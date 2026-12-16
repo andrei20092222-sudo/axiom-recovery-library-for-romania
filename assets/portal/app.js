@@ -14,6 +14,95 @@
     link.href = url.toString();
   });
 
+  const powerPanel = document.getElementById('power-panel');
+  if (powerPanel) {
+    const openButton = document.getElementById('power-open');
+    const message = document.getElementById('power-message');
+    const pinRow = document.getElementById('power-pin-row');
+    const pinInput = document.getElementById('power-pin');
+    const confirmButton = document.getElementById('power-confirm');
+    const closeButton = document.getElementById('power-close');
+    const choices = powerPanel.querySelectorAll('[data-power-action]');
+    const wording = {
+      poweroff: {
+        ask: 'Shut down this server? Everyone connected will lose the library. Downloads resume the next time it starts.',
+        button: 'Yes, shut down now',
+        done: 'Shutting down. Wait about 30 seconds, until the green light stops flashing, before removing power.',
+      },
+      reboot: {
+        ask: 'Restart this server? Everyone connected will be disconnected for a minute or two.',
+        button: 'Yes, restart now',
+        done: 'Restarting. Reconnect to the Wi-Fi in a minute or two.',
+      },
+    };
+    const idle = 'Choose what to do with this server.';
+    let chosen = null;
+    let pinRequired = false;
+
+    const reset = () => {
+      chosen = null;
+      message.textContent = idle;
+      confirmButton.hidden = true;
+      pinRow.hidden = true;
+      pinInput.value = '';
+      choices.forEach((button) => { button.hidden = false; });
+    };
+
+    openButton.addEventListener('click', async () => {
+      powerPanel.hidden = false;
+      reset();
+      powerPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      try {
+        const response = await fetch('/api/power', { cache: 'no-store' });
+        if (!response.ok) throw new Error('unavailable');
+        pinRequired = Boolean((await response.json()).pin_required);
+      } catch (error) {
+        message.textContent = 'Power control is not available on this server.';
+        choices.forEach((button) => { button.hidden = true; });
+      }
+    });
+
+    choices.forEach((button) => {
+      button.addEventListener('click', () => {
+        chosen = button.dataset.powerAction;
+        message.textContent = wording[chosen].ask;
+        confirmButton.textContent = wording[chosen].button;
+        confirmButton.hidden = false;
+        pinRow.hidden = !pinRequired;
+        choices.forEach((other) => { other.hidden = true; });
+      });
+    });
+
+    confirmButton.addEventListener('click', async () => {
+      if (!chosen) return;
+      confirmButton.disabled = true;
+      try {
+        const response = await fetch('/api/power', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: chosen, pin: pinInput.value }),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (response.ok) {
+          message.textContent = wording[chosen].done;
+          confirmButton.hidden = true;
+          pinRow.hidden = true;
+        } else {
+          message.textContent = result.error || 'The server refused the request.';
+        }
+      } catch (error) {
+        message.textContent = 'Could not reach the server. It may already be shutting down.';
+      } finally {
+        confirmButton.disabled = false;
+      }
+    });
+
+    closeButton.addEventListener('click', () => {
+      powerPanel.hidden = true;
+      reset();
+    });
+  }
+
   const statusGrid = document.getElementById('status-grid');
   if (!statusGrid) return;
 

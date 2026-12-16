@@ -26,6 +26,8 @@ done
 [[ "${WIFI_COUNTRY}" =~ ^[A-Z]{2}$ ]] || die "WIFI_COUNTRY must be a two-letter uppercase country code."
 [[ "${CONTENT_PROFILE}" == "core" || "${CONTENT_PROFILE}" == "sd256" || "${CONTENT_PROFILE}" == "sd512" || "${CONTENT_PROFILE}" == "full" ]] || die "CONTENT_PROFILE must be core, sd256, sd512, or full."
 [[ "${UNIQUE_CLONE_IDENTITY}" == "true" || "${UNIQUE_CLONE_IDENTITY}" == "false" ]] || die "UNIQUE_CLONE_IDENTITY must be true or false."
+[[ -z "${POWER_PIN:-}" || "${POWER_PIN}" =~ ^[A-Za-z0-9]{4,32}$ ]] || die "POWER_PIN must be empty or 4-32 letters and numbers."
+[[ "${POWER_BUTTON:-true}" == "true" || "${POWER_BUTTON}" == "false" ]] || die "POWER_BUTTON must be true or false."
 [[ "${HOTSPOT_ADDRESS}" == "10.10.10.1/24" ]] || die "HOTSPOT_ADDRESS must remain 10.10.10.1/24 because the offline portal uses it as its recovery address."
 
 if [[ -r /proc/device-tree/model ]]; then
@@ -101,7 +103,8 @@ for script in \
   prepper-download-kiwix prepper-download-documents prepper-download-all \
   prepper-build-catalog prepper-reindex \
   prepper-download-maps prepper-kiwix-start prepper-healthcheck \
-  prepper-firstboot prepper-prepare-image prepper-download-landmarks prepper-landmarks-serve; do
+  prepper-firstboot prepper-prepare-image prepper-download-landmarks prepper-landmarks-serve \
+  prepper-power-serve; do
   install -m 0755 "${PROJECT_DIR}/scripts/${script}" "/usr/local/sbin/${script}"
 done
 install -m 0644 "${PROJECT_DIR}/ai/src/aifeow/landmarks.py" /opt/prepper-library/landmarks.py
@@ -115,6 +118,15 @@ rm -f /etc/nginx/sites-enabled/default
 for unit in "${PROJECT_DIR}"/systemd/*; do
   install -m 0644 "${unit}" "/etc/systemd/system/$(basename "${unit}")"
 done
+
+# Optional physical power button: a momentary switch between GPIO3 (pin 5) and
+# GND (pin 6) shuts the Pi down cleanly, and pressing it again wakes the Pi.
+POWER_BUTTON="${POWER_BUTTON:-true}"
+BOOT_CONFIG=/boot/firmware/config.txt
+[[ -f "${BOOT_CONFIG}" ]] || BOOT_CONFIG=/boot/config.txt
+if [[ "${POWER_BUTTON}" == true && -f "${BOOT_CONFIG}" ]] && ! grep -qE '^dtoverlay=gpio-shutdown' "${BOOT_CONFIG}"; then
+  printf '\n# Axiom power button (GPIO3 to GND)\ndtoverlay=gpio-shutdown\n' >>"${BOOT_CONFIG}"
+fi
 
 install -d -m 0755 /etc/cloud/cloud.cfg.d
 printf 'manage_etc_hosts: false\n' >/etc/cloud/cloud.cfg.d/99-prepper-hosts.cfg
@@ -155,6 +167,7 @@ systemctl daemon-reload
 systemctl enable NetworkManager nginx avahi-daemon ssh
 systemctl enable prepper-firstboot.service prepper-kiwix.service
 systemctl enable prepper-landmarks.service
+systemctl enable prepper-power.service
 systemctl enable prepper-healthcheck.timer
 if [[ "${PREPPER_AUTOINSTALL:-false}" == true ]]; then
   # The outer autoinstall service owns prepper-download-all until the image is
@@ -165,7 +178,7 @@ if [[ "${PREPPER_AUTOINSTALL:-false}" == true ]]; then
 else
   systemctl enable prepper-content-download.service
 fi
-systemctl restart NetworkManager nginx avahi-daemon ssh prepper-landmarks.service
+systemctl restart NetworkManager nginx avahi-daemon ssh prepper-landmarks.service prepper-power.service
 
 hotspot_ready=false
 for _attempt in $(seq 1 30); do
