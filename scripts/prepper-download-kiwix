@@ -29,7 +29,7 @@ RESERVE_GIB = int(os.environ.get("PREPPER_RESERVE_GIB") or
                   (RESERVE_FILE.read_text().strip() if RESERVE_FILE.is_file() else "80"))
 PROFILES = {"core", "sd256", "sd512", "full"}
 PROFILE_EXCLUSIONS = {
-    "sd256": {"wiktionary", "wikiversity", "survivor-library", "khan-academy", "gutenberg"},
+    "sd256": {"survivor-library", "khan-academy", "gutenberg"},
     "sd512": {"khan-academy", "gutenberg"},
 }
 

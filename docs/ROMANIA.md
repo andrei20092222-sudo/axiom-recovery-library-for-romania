@@ -43,3 +43,15 @@ The country now defaults to `RO`. The credentials file contains the generated ho
 ## Editing an existing image instead
 
 After flashing a released image and before the first boot, open its boot partition and replace `prepper-autoinstall/prepper-builder.zip` with a zip of this repository. The zip must contain one top-level folder named `prepper-image-builder`. In `prepper-autoinstall/prepper-config.env`, set `WIFI_COUNTRY=RO`. To set a PIN or turn off the physical button, add `POWER_PIN=...` or `POWER_BUTTON=false` there.
+
+## 256 GB drive: what is included
+
+On the `sd256` profile this fork installs Wiktionary and Wikiversity (the upstream
+256 GB edition leaves them out). Survivor Library is still excluded: its Kiwix file
+is about 205 GB on its own.
+
+The upstream U.S. and Puerto Rico place catalog (about 9 GiB) is skipped by default
+because it contains no Romanian places. Set `INSTALL_LANDMARKS=true` in
+`prepper-config.env` to download it anyway. The Romania map needs only a few GiB,
+so the map step now asks for 10 GiB free instead of 64 GiB.
+

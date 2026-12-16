@@ -28,6 +28,7 @@ done
 [[ "${UNIQUE_CLONE_IDENTITY}" == "true" || "${UNIQUE_CLONE_IDENTITY}" == "false" ]] || die "UNIQUE_CLONE_IDENTITY must be true or false."
 [[ -z "${POWER_PIN:-}" || "${POWER_PIN}" =~ ^[A-Za-z0-9]{4,32}$ ]] || die "POWER_PIN must be empty or 4-32 letters and numbers."
 [[ "${POWER_BUTTON:-true}" == "true" || "${POWER_BUTTON}" == "false" ]] || die "POWER_BUTTON must be true or false."
+[[ "${INSTALL_LANDMARKS:-false}" == "true" || "${INSTALL_LANDMARKS:-false}" == "false" ]] || die "INSTALL_LANDMARKS must be true or false."
 [[ "${HOTSPOT_ADDRESS}" == "10.10.10.1/24" ]] || die "HOTSPOT_ADDRESS must remain 10.10.10.1/24 because the offline portal uses it as its recovery address."
 
 if [[ -r /proc/device-tree/model ]]; then

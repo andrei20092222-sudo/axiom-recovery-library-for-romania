@@ -55,10 +55,19 @@ failed() {
 }
 trap failed ERR
 
-CURRENT_STAGE=landmarks
-CURRENT_LABEL='Downloading the offline place catalog'
-write_state downloading "${CURRENT_STAGE}" "${CURRENT_LABEL}"
-/usr/local/sbin/prepper-download-landmarks
+# The bundled place catalog covers only the U.S. and Puerto Rico (about 9 GiB).
+# It is skipped unless INSTALL_LANDMARKS=true is set in config.env.
+install_landmarks=false
+if [[ -r /etc/prepper-library/config.env ]]; then
+  landmarks_value="$(sed -n 's/^INSTALL_LANDMARKS=//p' /etc/prepper-library/config.env | tail -n 1 | tr -d "\"'[:space:]")"
+  [[ "${landmarks_value}" == true ]] && install_landmarks=true
+fi
+if [[ "${install_landmarks}" == true ]]; then
+  CURRENT_STAGE=landmarks
+  CURRENT_LABEL='Downloading the offline place catalog'
+  write_state downloading "${CURRENT_STAGE}" "${CURRENT_LABEL}"
+  /usr/local/sbin/prepper-download-landmarks
+fi
 
 CURRENT_STAGE=manuals
 CURRENT_LABEL='Downloading lifesaving and practical manuals'

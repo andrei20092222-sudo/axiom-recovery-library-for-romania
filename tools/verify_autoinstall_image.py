@@ -240,7 +240,7 @@ def main() -> int:
             map_page = archive.read(
                 "prepper-pi4-image/assets/maps/web/index.html"
             ).decode()
-            assert "Offline North America Map" in map_page, "offline map page is missing"
+            assert "Offline Romania Map" in map_page, "offline map page is missing"
             maplibre = archive.read(
                 "prepper-pi4-image/assets/maps/web/vendor/maplibre-gl.js"
             ).decode()

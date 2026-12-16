@@ -9,7 +9,7 @@ SOURCE_STATE=/var/lib/prepper-library/maps-source-url
 LOG=/var/log/prepper-library/maps-download.log
 FALLBACK_SOURCE=https://build.protomaps.com/20261012.pmtiles
 METADATA_URL=https://build-metadata.protomaps.dev/builds.json
-MINIMUM_FREE_BYTES=68719476736
+MINIMUM_FREE_BYTES=10737418240
 MAP_ATTEMPTS="${PREPPER_MAP_ATTEMPTS:-5}"
 MAP_RETRY_DELAY_SECONDS="${PREPPER_MAP_RETRY_DELAY_SECONDS:-60}"
 
@@ -65,7 +65,7 @@ fi
 
 FREE_BYTES="$(df -B1 --output=avail "${DESTINATION}" | tail -n 1 | tr -d ' ')"
 if (( FREE_BYTES < MINIMUM_FREE_BYTES )); then
-  printf 'At least 64 GiB free is required before starting the North America map download.\n' >&2
+  printf 'At least 10 GiB free is required before starting the Romania map download.\n' >&2
   printf 'Available bytes: %s\n' "${FREE_BYTES}" >&2
   exit 4
 fi
@@ -92,8 +92,8 @@ else
   trap - EXIT
 fi
 
-printf '\n[%s] Downloading offline North America vector map\n' "$(date --iso-8601=seconds)"
-printf 'Coverage: United States, Canada, Mexico, Puerto Rico and U.S. territories\n'
+printf '\n[%s] Downloading offline Romania vector map\n' "$(date --iso-8601=seconds)"
+printf 'Coverage: Romania and the surrounding border area\n'
 printf 'Source: %s\n' "${SOURCE_URL}"
 printf 'Destination: %s\n' "${FINAL}"
 printf 'Maximum zoom: %s; download threads: %s; memory: %.1f GiB\n' \
