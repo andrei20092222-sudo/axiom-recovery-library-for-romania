@@ -1,0 +1,13 @@
+[Unit]
+Description=Retry the Prepper Library downloads on request
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/prepper-library/config.env
+ExecStart=/usr/local/sbin/prepper-download-all ${CONTENT_PROFILE}
+TimeoutStartSec=infinity
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7

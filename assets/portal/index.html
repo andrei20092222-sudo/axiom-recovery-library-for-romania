@@ -178,9 +178,27 @@
     </div>
   </section>
 
+  <section class="power-panel" id="maint-panel" aria-labelledby="maint-heading" hidden>
+    <h2 id="maint-heading">Maintenance</h2>
+    <p id="maint-message" role="status">Choose a maintenance task.</p>
+    <div class="power-pin" id="maint-pin-row" hidden>
+      <label for="maint-pin">PIN</label>
+      <input id="maint-pin" type="password" inputmode="numeric" autocomplete="off">
+    </div>
+    <div class="power-actions">
+      <button type="button" class="button secondary" data-maint-action="retry-downloads">Retry downloads</button>
+      <button type="button" class="button secondary" data-maint-action="restart-kiwix">Restart search server</button>
+      <button type="button" class="button secondary" data-maint-action="show-log">Show download log</button>
+      <button type="button" class="button urgent" id="maint-confirm" hidden>Confirm</button>
+      <button type="button" class="button secondary" id="maint-close">Close</button>
+    </div>
+    <pre class="maint-log" id="maint-log" hidden></pre>
+  </section>
+
   <footer>
     <span>Costa · Axiom Offline Recovery Library</span>
     <button type="button" class="footer-button" id="power-open">Power options</button>
+    <button type="button" class="footer-button" id="maint-open">Maintenance</button>
     <span id="host-label">Local server</span>
   </footer>
   <script src="/app.js"></script>

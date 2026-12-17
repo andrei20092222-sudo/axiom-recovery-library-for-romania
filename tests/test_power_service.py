@@ -131,5 +131,74 @@ class ServerTests(unittest.TestCase):
         run.assert_called_once_with([POWER.SYSTEMCTL, "--no-block", "poweroff"], check=False)
 
 
+class MaintenanceTests(unittest.TestCase):
+    def setUp(self):
+        POWER.LIMITER.failures.clear()
+        self.started = []
+        self.enterContext(patch.object(POWER, "start_maintenance", self.started.append))
+        self.enterContext(patch.object(POWER, "log_text", lambda: "line one\nline two"))
+        self.pin = ""
+        self.enterContext(patch.object(POWER, "read_pin", lambda: self.pin))
+        self.server = POWER.ThreadingHTTPServer(("127.0.0.1", 0), POWER.Handler)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.server.shutdown)
+        self.base = f"http://127.0.0.1:{self.server.server_address[1]}"
+
+    def post(self, path, **fields):
+        request = urllib.request.Request(self.base + path, data=body(**fields))
+        request.add_header("Content-Type", "application/json")
+        try:
+            with urllib.request.urlopen(request) as response:
+                return response.status, json.loads(response.read())
+        except urllib.error.HTTPError as error:
+            return error.code, json.loads(error.read())
+
+    def test_actions_are_kept_apart(self):
+        self.assertEqual(self.post("/api/maint", action="poweroff")[0], 400)
+        self.assertEqual(self.post("/api/power", action="retry-downloads")[0], 400)
+        self.assertEqual(self.started, [])
+
+    def test_retry_and_restart_start_the_background_job(self):
+        self.assertEqual(self.post("/api/maint", action="retry-downloads")[1]["action"], "retry-downloads")
+        self.assertEqual(self.post("/api/maint", action="restart-kiwix")[0], 200)
+        self.assertEqual(self.started, ["retry-downloads", "restart-kiwix"])
+
+    def test_show_log_returns_text_and_starts_nothing(self):
+        status, payload = self.post("/api/maint", action="show-log")
+        self.assertEqual((status, payload["text"]), (200, "line one\nline two"))
+        self.assertEqual(self.started, [])
+
+    def test_pin_protects_maintenance_too(self):
+        self.pin = "4821"
+        self.assertEqual(self.post("/api/maint", action="show-log")[0], 403)
+        self.assertEqual(self.post("/api/maint", action="retry-downloads", pin="4821")[0], 200)
+        self.assertEqual(self.started, ["retry-downloads"])
+
+    def test_commands_are_fixed_lists(self):
+        with patch.object(POWER.subprocess, "run") as run:
+            POWER.run_maintenance("retry-downloads")
+        self.assertEqual([call.args[0] for call in run.call_args_list], [
+            [POWER.SYSTEMCTL, "reset-failed", "prepper-content-download.service"],
+            [POWER.SYSTEMCTL, "--no-block", "start", "prepper-retry.service"],
+        ])
+        with patch.object(POWER.subprocess, "run") as run:
+            POWER.run_maintenance("restart-kiwix")
+        run.assert_called_once_with([POWER.SYSTEMCTL, "--no-block", "restart", "prepper-kiwix.service"], check=False)
+
+    def test_log_text_limits_and_handles_errors(self):
+        class Done:
+            stdout = ("x" * (POWER.LOG_MAX_CHARS + 500)).encode()
+        # log_text is patched in setUp, so load a fresh copy of the script to test the real one
+        loader = importlib.machinery.SourceFileLoader("power_real", str(SCRIPT))
+        spec = importlib.util.spec_from_loader(loader.name, loader)
+        real = importlib.util.module_from_spec(spec)
+        loader.exec_module(real)
+        with patch.object(real.subprocess, "run", return_value=Done()):
+            self.assertEqual(len(real.log_text()), real.LOG_MAX_CHARS)
+        with patch.object(real.subprocess, "run", side_effect=OSError):
+            self.assertEqual(real.log_text(), "The log could not be read.")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -74,3 +74,13 @@ The portal home page shows a "Items that did not download" box whenever the last
 
 An optional item that fails does not stop the install and is not retried by itself. To retry after fixing a name in `/etc/prepper-library/kiwix-manifest.csv` (or the documents or toolbox list), run `sudo /usr/local/sbin/prepper-download-all sd256`. Finished files are skipped.
 
+
+## Maintenance box
+
+The portal footer has a **Maintenance** button next to **Power options**. It offers three fixed tasks, each with a confirm step and the same PIN as the power buttons (`POWER_PIN`):
+
+- **Retry downloads** runs the downloader again for your edition (`CONTENT_PROFILE`). Verified files are kept; only missing or failed items are fetched. It uses `prepper-retry.service`, so it works even after the first install is marked complete.
+- **Restart search server** restarts `prepper-kiwix.service`.
+- **Show download log** shows the last 80 lines of the download log as plain text.
+
+There is no free-form console on purpose. Editing a list file (for example `/etc/prepper-library/kiwix-manifest.csv`) still needs SSH as `prepper`.

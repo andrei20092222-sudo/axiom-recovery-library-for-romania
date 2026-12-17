@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Local-only helper that lets the portal shut down or restart the Pi cleanly.
+"""Local-only helper behind the portal's Power options and Maintenance boxes.
 
-Listens on 127.0.0.1 only; nginx proxies /api/power to it. It runs two fixed
-commands and never passes user input to a shell.
+Listens on 127.0.0.1 only; nginx proxies /api/power and /api/maint to it. It runs
+a short list of fixed commands and never passes user input to a shell.
 """
 
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -17,7 +17,20 @@ from urllib.parse import urlsplit
 
 CONFIG = Path("/etc/prepper-library/config.env")
 SYSTEMCTL = "/usr/bin/systemctl"
+JOURNALCTL = "/usr/bin/journalctl"
 ACTIONS = {"poweroff": "poweroff", "reboot": "reboot"}
+MAINT_ACTIONS = {"retry-downloads": "retry-downloads", "restart-kiwix": "restart-kiwix", "show-log": "show-log"}
+ROUTES = {"/api/power": ACTIONS, "/api/maint": MAINT_ACTIONS}
+MAINT_COMMANDS = {
+    "retry-downloads": [
+        [SYSTEMCTL, "reset-failed", "prepper-content-download.service"],
+        [SYSTEMCTL, "--no-block", "start", "prepper-retry.service"],
+    ],
+    "restart-kiwix": [[SYSTEMCTL, "--no-block", "restart", "prepper-kiwix.service"]],
+}
+LOG_UNITS = ("prepper-content-download.service", "prepper-retry.service")
+LOG_LINES = 80
+LOG_MAX_CHARS = 8000
 MAX_BODY = 1024
 MAX_FAILURES = 5
 LOCKOUT_SECONDS = 60
@@ -60,7 +73,7 @@ class Limiter:
 LIMITER = Limiter()
 
 
-def check_request(headers, body, pin, now=None):
+def check_request(headers, body, pin, now=None, actions=ACTIONS):
     """Validate a POST. Returns (status, message, action); action is None on refusal."""
     now = time.monotonic() if now is None else now
     if not headers.get("Content-Type", "").lower().startswith("application/json"):
@@ -72,7 +85,7 @@ def check_request(headers, body, pin, now=None):
         data = json.loads(body.decode("utf-8"))
     except (UnicodeDecodeError, ValueError):
         return 400, "Invalid request.", None
-    if not isinstance(data, dict) or data.get("action") not in ACTIONS:
+    if not isinstance(data, dict) or data.get("action") not in actions:
         return 400, "Unknown action.", None
     if pin:
         if LIMITER.locked(now):
@@ -81,12 +94,35 @@ def check_request(headers, body, pin, now=None):
         if not hmac.compare_digest(supplied, pin.encode("utf-8")):
             LIMITER.record_failure(now)
             return 403, "Wrong PIN.", None
-    return 200, "OK", ACTIONS[data["action"]]
+    return 200, "OK", actions[data["action"]]
 
 
 def run_action(action):
     print(f"power control: {action} requested from the portal", flush=True)
     subprocess.run([SYSTEMCTL, "--no-block", action], check=False)
+
+
+def run_maintenance(action):
+    print(f"maintenance: {action} requested from the portal", flush=True)
+    for command in MAINT_COMMANDS[action]:
+        subprocess.run(command, check=False)
+
+
+def start_maintenance(action):
+    threading.Thread(target=run_maintenance, args=(action,), daemon=True).start()
+
+
+def log_text():
+    """Last lines of the download log, as plain text for the portal."""
+    command = [JOURNALCTL, "--no-pager", "-o", "short-iso", "-n", str(LOG_LINES)]
+    for unit in LOG_UNITS:
+        command += ["-u", unit]
+    try:
+        result = subprocess.run(command, capture_output=True, timeout=10, check=False)
+    except (OSError, subprocess.TimeoutExpired):
+        return "The log could not be read."
+    text = result.stdout.decode("utf-8", errors="replace").strip()
+    return text[-LOG_MAX_CHARS:] if text else "The download log is empty."
 
 
 def schedule(action):
@@ -105,12 +141,13 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        if urlsplit(self.path).path != "/api/power":
+        if urlsplit(self.path).path not in ROUTES:
             return self.reply(404, {"error": "Not found"})
         self.reply(200, {"enabled": True, "pin_required": bool(read_pin())})
 
     def do_POST(self):
-        if urlsplit(self.path).path != "/api/power":
+        path = urlsplit(self.path).path
+        if path not in ROUTES:
             return self.reply(404, {"error": "Not found"})
         try:
             length = int(self.headers.get("Content-Length", "0"))
@@ -119,12 +156,17 @@ class Handler(BaseHTTPRequestHandler):
         if not 0 < length <= MAX_BODY:
             return self.reply(400, {"error": "Invalid request."})
         status, message, action = check_request(
-            self.headers, self.rfile.read(length), read_pin()
+            self.headers, self.rfile.read(length), read_pin(), actions=ROUTES[path]
         )
-        if action:
-            schedule(action)
-            return self.reply(200, {"ok": True, "action": action, "delay": DELAY_SECONDS})
-        self.reply(status, {"error": message})
+        if not action:
+            return self.reply(status, {"error": message})
+        if path == "/api/maint":
+            if action == "show-log":
+                return self.reply(200, {"ok": True, "action": action, "text": log_text()})
+            start_maintenance(action)
+            return self.reply(200, {"ok": True, "action": action})
+        schedule(action)
+        self.reply(200, {"ok": True, "action": action, "delay": DELAY_SECONDS})
 
     def log_message(self, fmt, *args):
         print(f"power control: {self.address_string()} {fmt % args}", flush=True)

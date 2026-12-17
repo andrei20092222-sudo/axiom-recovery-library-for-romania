@@ -418,4 +418,7 @@ footer {
 .issues .issue-tag { display: inline-block; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: .1rem .45rem; border-radius: 4px; margin-right: .4rem; background: #eadfc8; color: #5b4310; }
 .issues .issue-tag.required { background: #a85145; color: #fff; }
 .issues .issues-hint { font-size: .9rem; }
+.maint-log { margin: 14px 0 0; padding: 12px; max-height: 320px; overflow: auto; border: 1px solid var(--line); border-radius: 5px; background: #fff; font-size: .8rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.maint-log[hidden] { display: none; }
+@media (max-width: 620px) { .footer-button { width: 100%; } footer { flex-wrap: wrap; } }
 

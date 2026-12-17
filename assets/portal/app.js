@@ -103,6 +103,111 @@
     });
   }
 
+  const maintPanel = document.getElementById('maint-panel');
+  if (maintPanel) {
+    const openButton = document.getElementById('maint-open');
+    const message = document.getElementById('maint-message');
+    const pinRow = document.getElementById('maint-pin-row');
+    const pinInput = document.getElementById('maint-pin');
+    const confirmButton = document.getElementById('maint-confirm');
+    const closeButton = document.getElementById('maint-close');
+    const logBox = document.getElementById('maint-log');
+    const choices = maintPanel.querySelectorAll('[data-maint-action]');
+    const wording = {
+      'retry-downloads': {
+        ask: 'Retry the downloads now? Finished files are kept and only missing or failed items are fetched again. Needs an internet connection.',
+        button: 'Yes, retry now',
+        done: 'Retry started. It runs in the background. Reload this page in a minute and check the status box and the download report.',
+      },
+      'restart-kiwix': {
+        ask: 'Restart the search server? Searches and archive pages stop for a few seconds.',
+        button: 'Yes, restart',
+        done: 'Search server restarting. Reload the page in a few seconds.',
+      },
+      'show-log': {
+        ask: 'Show the last lines of the download log?',
+        button: 'Show log',
+        done: 'Latest download log (newest at the bottom):',
+      },
+    };
+    const idle = 'Choose a maintenance task.';
+    let chosen = null;
+    let pinRequired = false;
+
+    const reset = () => {
+      chosen = null;
+      message.textContent = idle;
+      confirmButton.hidden = true;
+      pinRow.hidden = true;
+      pinInput.value = '';
+      logBox.hidden = true;
+      logBox.textContent = '';
+      choices.forEach((button) => { button.hidden = false; });
+    };
+
+    openButton.addEventListener('click', async () => {
+      maintPanel.hidden = false;
+      reset();
+      maintPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      try {
+        const response = await fetch('/api/maint', { cache: 'no-store' });
+        if (!response.ok) throw new Error('unavailable');
+        pinRequired = Boolean((await response.json()).pin_required);
+      } catch (error) {
+        message.textContent = 'Maintenance is not available on this server.';
+        choices.forEach((button) => { button.hidden = true; });
+      }
+    });
+
+    choices.forEach((button) => {
+      button.addEventListener('click', () => {
+        chosen = button.dataset.maintAction;
+        message.textContent = wording[chosen].ask;
+        confirmButton.textContent = wording[chosen].button;
+        confirmButton.hidden = false;
+        pinRow.hidden = !pinRequired;
+        logBox.hidden = true;
+        choices.forEach((other) => { other.hidden = true; });
+      });
+    });
+
+    confirmButton.addEventListener('click', async () => {
+      if (!chosen) return;
+      confirmButton.disabled = true;
+      try {
+        const response = await fetch('/api/maint', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: chosen, pin: pinInput.value }),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (response.ok) {
+          message.textContent = wording[chosen].done;
+          if (chosen === 'show-log') {
+            logBox.textContent = String(result.text || '');
+            logBox.hidden = false;
+            logBox.scrollTop = logBox.scrollHeight;
+          }
+          confirmButton.hidden = true;
+          pinRow.hidden = true;
+          choices.forEach((other) => { other.hidden = false; });
+          chosen = null;
+        } else {
+          message.textContent = result.error || 'The server refused the request.';
+        }
+      } catch (error) {
+        message.textContent = 'Could not reach the server.';
+      } finally {
+        confirmButton.disabled = false;
+      }
+    });
+
+    closeButton.addEventListener('click', () => {
+      maintPanel.hidden = true;
+      reset();
+    });
+  }
+
   const myFilesCard = document.getElementById('my-files-card');
   if (myFilesCard) {
     // The page answers 401 when it is switched on with a password and 403 when it is off.
