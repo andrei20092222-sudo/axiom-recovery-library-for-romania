@@ -68,6 +68,14 @@
       </div>
     </section>
 
+    <section class="issues" id="issues-panel" aria-labelledby="issues-heading" hidden>
+      <p class="eyebrow">DOWNLOAD REPORT</p>
+      <h2 id="issues-heading">Items that did not download</h2>
+      <p>These were skipped or failed in the last run. A wrong file name is the usual cause.</p>
+      <ul id="issues-list"></ul>
+      <p class="issues-hint">To fix: correct the name in <code>/etc/prepper-library/kiwix-manifest.csv</code> (or the toolbox or documents list), then run <code>sudo /usr/local/sbin/prepper-download-all</code> with your edition name (for example <code>sd256</code>). Finished files are kept.</p>
+    </section>
+
     <section aria-labelledby="collections-heading">
       <div class="section-heading">
         <div>

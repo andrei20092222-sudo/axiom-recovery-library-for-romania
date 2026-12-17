@@ -1,5 +1,5 @@
 [Unit]
-Description=Download the Prepper Library offline North America map
+Description=Download the Prepper Library offline Romania map
 Wants=network-online.target
 After=network-online.target nginx.service
 ConditionPathExists=!/srv/prepper-library/maps/romania.pmtiles

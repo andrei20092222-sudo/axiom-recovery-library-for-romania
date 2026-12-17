@@ -113,6 +113,15 @@ service_state() {
   if systemctl is-active --quiet "$1"; then printf 'ok'; else printf 'attention'; fi
 }
 
+# Everything that failed in the last download run, required or optional.
+ISSUES='[]'
+for source in kiwix documents toolbox; do
+  result_file="/var/lib/prepper-library/${source}-result.json"
+  [[ -s "${result_file}" ]] || continue
+  found="$(jq -c --arg source "${source}" '[ (.failures // [])[] | {source: $source, name: (.collection // .filename // .name // "unknown"), required: (.required // false), message: ((.message // "") | tostring | .[0:300])} ]' "${result_file}" 2>/dev/null)" || continue
+  ISSUES="$(jq -c -n --argjson first "${ISSUES}" --argjson second "${found}" '$first + $second' 2>/dev/null)" || ISSUES='[]'
+done
+
 cat >"${TMP}" <<EOF
 {
   "version": $(jq -Rn --arg value "${VERSION}" '$value'),
@@ -134,7 +143,8 @@ cat >"${TMP}" <<EOF
   "currentTotalBytes": ${CURRENT_TOTAL_BYTES},
   "mapState": "${MAP_STATE}",
   "mapBytes": ${MAP_BYTES},
-  "freeBytes": ${FREE_BYTES}
+  "freeBytes": ${FREE_BYTES},
+  "issues": ${ISSUES}
 }
 EOF
 chmod 0644 "${TMP}"

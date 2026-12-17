@@ -83,6 +83,24 @@ class RunTests(unittest.TestCase):
                 self.assertEqual(TOOLBOX.main(), 0)
             self.assertTrue((tmp / "out/SOURCES.txt").is_file())
 
+    def test_failures_are_written_to_the_result_file(self):
+        import json
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            manifest = tmp / "m.csv"
+            manifest.write_text(
+                "kind,category,source,include,exclude,max_mib,description\n"
+                "github,tools,example/missing,\\.exe$,,10,test\n", encoding="utf-8")
+            with patch.object(TOOLBOX, "MANIFEST", manifest), patch.object(TOOLBOX, "DEST", tmp / "out"), \
+                    patch.object(TOOLBOX, "STATE_DIR", tmp / "state"), \
+                    patch.object(TOOLBOX, "github_items", side_effect=LookupError("no match")):
+                TOOLBOX.main()
+            result = json.loads((tmp / "state/toolbox-result.json").read_text())
+            self.assertEqual(result["failed"], 1)
+            self.assertEqual(result["failures"][0]["collection"], "github:example/missing")
+            self.assertEqual(result["failures"][0]["message"], "no match")
+            self.assertFalse(result["failures"][0]["required"])
+
     def test_missing_manifest_is_not_an_error(self):
         with patch.object(TOOLBOX, "MANIFEST", Path("/nonexistent/manifest.csv")):
             self.assertEqual(TOOLBOX.main(), 0)

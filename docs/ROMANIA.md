@@ -67,3 +67,10 @@ so the map step now asks for 10 GiB free instead of 64 GiB.
 - Add files with SFTP (WinSCP, FileZilla) as user `prepper` to `box.local` or `10.10.10.1`, or with `scp`.
 - The portal page `/my-files/` is switched off by default, because anyone on the Wi-Fi could browse your photos. To switch it on, set `MY_FILES_PASSWORD=` (8-64 characters) in `prepper-config.env`. The page then asks for user `files` and that password. The portal shows the "My files" card only when the page is switched on.
 - The drive is a single copy. Keep a backup of anything you cannot replace somewhere else as well.
+
+## Seeing what failed
+
+The portal home page shows a "Items that did not download" box whenever the last run skipped or failed something, with a Required or Optional tag and the error message. It covers the Kiwix archives, the manuals and the toolbox. It disappears when a later run finishes without failures. The same information is in `/var/lib/prepper-library/kiwix-result.json`, `documents-result.json` and `toolbox-result.json`, and in `sudo journalctl -u prepper-content-download.service`.
+
+An optional item that fails does not stop the install and is not retried by itself. To retry after fixing a name in `/etc/prepper-library/kiwix-manifest.csv` (or the documents or toolbox list), run `sudo /usr/local/sbin/prepper-download-all sd256`. Finished files are skipped.
+

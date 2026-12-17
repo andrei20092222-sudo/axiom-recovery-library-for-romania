@@ -166,6 +166,24 @@
         items.push(metric(detail, 'Library installation in progress', true));
       }
 
+      const issuesPanel = document.getElementById('issues-panel');
+      const issuesList = document.getElementById('issues-list');
+      if (issuesPanel && issuesList) {
+        const issues = Array.isArray(status.issues) ? status.issues : [];
+        const sourceLabels = { kiwix: 'Archive', documents: 'Manual', toolbox: 'Toolbox' };
+        issuesList.replaceChildren(...issues.map((issue) => {
+          const row = document.createElement('li');
+          const tag = document.createElement('span');
+          tag.className = `issue-tag${issue.required ? ' required' : ''}`;
+          tag.textContent = issue.required ? 'Required' : 'Optional';
+          const text = document.createElement('span');
+          text.textContent = `${sourceLabels[issue.source] || 'Item'}: ${issue.name} \u2014 ${issue.message}`;
+          row.append(tag, text);
+          return row;
+        }));
+        issuesPanel.hidden = issues.length === 0;
+      }
+
       statusGrid.replaceChildren(...items);
       statusGrid.setAttribute('aria-busy', 'false');
 

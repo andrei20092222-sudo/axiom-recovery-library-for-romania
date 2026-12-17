@@ -22,6 +22,7 @@ import urllib.request
 
 MANIFEST = Path(os.environ.get("PREPPER_TOOLBOX_MANIFEST", "/etc/prepper-library/toolbox-manifest.csv"))
 DEST = Path(os.environ.get("PREPPER_TOOLBOX_DIR", "/srv/prepper-library/toolbox"))
+STATE_DIR = Path(os.environ.get("PREPPER_STATE_DIR", "/var/lib/prepper-library"))
 RESERVE_GIB = int(os.environ.get("PREPPER_RESERVE_GIB") or "24")
 USER_AGENT = "Mozilla/5.0 (compatible; AxiomRecoveryLibrary/1.7)"
 RELEASE_API = "https://api.github.com/repos/{repo}/releases/latest"
@@ -153,7 +154,7 @@ def main():
         fcntl.flock(lock, fcntl.LOCK_EX)
         with MANIFEST.open(newline="", encoding="utf-8") as stream:
             rows = list(csv.DictReader(stream))
-        downloaded, failed = [], []
+        downloaded, failed, details = [], [], []
         for row in rows:
             label = f"{row['kind']}:{row['source']}"
             try:
@@ -164,11 +165,22 @@ def main():
             except (OSError, ValueError, LookupError, subprocess.CalledProcessError,
                     urllib.error.URLError, json.JSONDecodeError) as error:
                 failed.append(label)
+                details.append({"collection": label, "required": False, "message": str(error)})
                 print(f"SKIPPED  {label}: {error}", file=sys.stderr, flush=True)
         lines = ["Where each toolbox file came from", ""]
         lines += [f"{cat}/{name}\n  {url}\n  release: {tag or 'n/a'}" for cat, name, url, tag in downloaded]
         (DEST / "SOURCES.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
         (DEST / "SOURCES.txt").chmod(0o644)
+    try:
+        STATE_DIR.mkdir(parents=True, exist_ok=True)
+        result = STATE_DIR / "toolbox-result.json"
+        result.write_text(json.dumps({
+            "expected": len(rows), "installed": len(rows) - len(failed),
+            "failed": len(failed), "requiredFailed": 0, "failures": details,
+        }, indent=2) + "\n", encoding="utf-8")
+        result.chmod(0o644)
+    except OSError as error:
+        print(f"Could not write the toolbox result file: {error}", file=sys.stderr)
     print(f"Toolbox: {len(downloaded)} files ready, {len(failed)} rows skipped.")
     return 0
 

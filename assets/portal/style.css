@@ -411,3 +411,11 @@ footer {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 .card[hidden] { display: none; }
+.issues { border: 1px solid #b98225; border-left-width: 6px; border-radius: 8px; padding: 1rem 1.25rem; margin: 1.5rem 0; background: #fffaf0; }
+.issues[hidden] { display: none; }
+.issues ul { list-style: none; padding: 0; margin: .75rem 0; display: grid; gap: .5rem; }
+.issues li { overflow-wrap: anywhere; }
+.issues .issue-tag { display: inline-block; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: .1rem .45rem; border-radius: 4px; margin-right: .4rem; background: #eadfc8; color: #5b4310; }
+.issues .issue-tag.required { background: #a85145; color: #fff; }
+.issues .issues-hint { font-size: .9rem; }
+
