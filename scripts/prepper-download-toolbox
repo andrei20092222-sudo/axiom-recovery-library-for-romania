@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+"""Download the optional tinkerer toolbox (installers, firmware, OS images).
+
+Rows come from /etc/prepper-library/toolbox-manifest.csv. Every row is optional:
+a failed row is logged and skipped, and the script still exits 0 so that it can
+never block the rest of the library.
+"""
+
+import csv
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+
+MANIFEST = Path(os.environ.get("PREPPER_TOOLBOX_MANIFEST", "/etc/prepper-library/toolbox-manifest.csv"))
+DEST = Path(os.environ.get("PREPPER_TOOLBOX_DIR", "/srv/prepper-library/toolbox"))
+RESERVE_GIB = int(os.environ.get("PREPPER_RESERVE_GIB") or "24")
+USER_AGENT = "Mozilla/5.0 (compatible; AxiomRecoveryLibrary/1.7)"
+RELEASE_API = "https://api.github.com/repos/{repo}/releases/latest"
+REPO_PATTERN = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+CATEGORY_PATTERN = re.compile(r"^[a-z0-9-]+$")
+NAME_PATTERN = re.compile(r"[^A-Za-z0-9._+~()-]")
+
+
+def safe_name(name):
+    """Return a file name that is safe to create under the toolbox folder."""
+    name = NAME_PATTERN.sub("_", Path(urllib.parse.unquote(name)).name).lstrip(".")
+    if not name:
+        raise ValueError("empty file name")
+    return name[:180]
+
+
+def select_assets(assets, include, exclude, max_bytes):
+    """Pick release assets whose names match include, not exclude, and fit max_bytes."""
+    keep = re.compile(include)
+    skip = re.compile(exclude) if exclude else None
+    chosen = []
+    for asset in assets:
+        name = asset.get("name", "")
+        if not keep.search(name) or (skip and skip.search(name)):
+            continue
+        size = int(asset.get("size") or 0)
+        if size <= 0 or size > max_bytes:
+            continue
+        digest = asset.get("digest") or ""
+        chosen.append({
+            "name": safe_name(name),
+            "size": size,
+            "url": asset["browser_download_url"],
+            "sha256": digest.split(":", 1)[1] if digest.startswith("sha256:") else "",
+        })
+    return chosen
+
+
+def request(url, method="GET"):
+    return urllib.request.urlopen(
+        urllib.request.Request(url, method=method, headers={"User-Agent": USER_AGENT}), timeout=60
+    )
+
+
+def sha256_of(path):
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        while chunk := stream.read(4 * 1024 * 1024):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def fetch(item, folder):
+    """Download one file into folder; returns True when the final file is present and valid."""
+    target = folder / item["name"]
+    if target.is_file() and target.stat().st_size == item["size"]:
+        return True
+    free = shutil.disk_usage(folder).free
+    if free < RESERVE_GIB * 1024**3 + item["size"]:
+        raise OSError(f"not enough free space for {item['name']}")
+    part = folder / (item["name"] + ".part")
+    subprocess.run([
+        "aria2c", "--continue=true", "--allow-overwrite=true", "--auto-file-renaming=false",
+        "--file-allocation=none", "--max-tries=5", "--retry-wait=10", "--summary-interval=60",
+        f"--user-agent={USER_AGENT}", "--dir", str(folder), "--out", part.name, item["url"],
+    ], check=True)
+    if part.stat().st_size != item["size"]:
+        raise ValueError(f"{item['name']} has the wrong size")
+    if item["sha256"] and sha256_of(part) != item["sha256"]:
+        part.unlink(missing_ok=True)
+        raise ValueError(f"{item['name']} did not match its published checksum")
+    part.replace(target)
+    return True
+
+
+def github_items(row):
+    repo = row["source"]
+    if not REPO_PATTERN.match(repo):
+        raise ValueError(f"bad repository name: {repo}")
+    with request(RELEASE_API.format(repo=repo)) as response:
+        release = json.load(response)
+    items = select_assets(
+        release.get("assets", []), row["include"], row["exclude"], int(row["max_mib"]) * 1024**2
+    )
+    if not items:
+        raise LookupError(f"no matching files in the latest {repo} release")
+    return items, release.get("tag_name", "")
+
+
+def url_items(row):
+    if urllib.parse.urlsplit(row["source"]).scheme != "https":
+        raise ValueError("only https sources are allowed")
+    with request(row["source"], "HEAD") as response:
+        final = response.geturl()
+        size = int(response.headers.get("Content-Length") or 0)
+    if size <= 0 or size > int(row["max_mib"]) * 1024**2:
+        raise ValueError("size is missing or above the limit")
+    sha256 = ""
+    try:
+        with request(final + ".sha256") as response:
+            first = response.read(512).decode("ascii", "replace").split()
+        if first and re.fullmatch(r"[0-9a-fA-F]{64}", first[0]):
+            sha256 = first[0].lower()
+    except (urllib.error.URLError, OSError):
+        pass
+    return [{"name": safe_name(urllib.parse.urlsplit(final).path), "size": size,
+             "url": final, "sha256": sha256}], ""
+
+
+def process(row):
+    if not CATEGORY_PATTERN.match(row["category"]):
+        raise ValueError("bad category")
+    folder = DEST / row["category"]
+    folder.mkdir(mode=0o755, parents=True, exist_ok=True)
+    items, tag = github_items(row) if row["kind"] == "github" else url_items(row)
+    done = []
+    for item in items:
+        fetch(item, folder)
+        done.append((row["category"], item["name"], item["url"], tag))
+    return done
+
+
+def main():
+    if not MANIFEST.is_file():
+        print(f"No toolbox manifest at {MANIFEST}; nothing to do.")
+        return 0
+    DEST.mkdir(mode=0o755, parents=True, exist_ok=True)
+    with (DEST / ".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        with MANIFEST.open(newline="", encoding="utf-8") as stream:
+            rows = list(csv.DictReader(stream))
+        downloaded, failed = [], []
+        for row in rows:
+            label = f"{row['kind']}:{row['source']}"
+            try:
+                if row["kind"] not in {"github", "url"}:
+                    raise ValueError("kind must be github or url")
+                downloaded.extend(process(row))
+                print(f"OK       {label}", flush=True)
+            except (OSError, ValueError, LookupError, subprocess.CalledProcessError,
+                    urllib.error.URLError, json.JSONDecodeError) as error:
+                failed.append(label)
+                print(f"SKIPPED  {label}: {error}", file=sys.stderr, flush=True)
+        lines = ["Where each toolbox file came from", ""]
+        lines += [f"{cat}/{name}\n  {url}\n  release: {tag or 'n/a'}" for cat, name, url, tag in downloaded]
+        (DEST / "SOURCES.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        (DEST / "SOURCES.txt").chmod(0o644)
+    print(f"Toolbox: {len(downloaded)} files ready, {len(failed)} rows skipped.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,8 @@
+kind,category,source,include,exclude,max_mib,description
+github,3d-printing,prusa3d/PrusaSlicer,(?i)(win64|windows).*\.(zip|exe|msi)$|linux.*\.AppImage$,(?i)(arm|aarch|osx|macos|dmg|debug|symbols),500,PrusaSlicer for Windows and Linux
+github,arduino-esp32,arduino/arduino-ide,(?i)(Windows_64bit\.(exe|msi)|Linux_64bit\.AppImage)$,(?i)(arm|debug),500,Arduino IDE 2 for Windows and Linux
+github,arduino-esp32,espressif/esptool,(?i)(windows-amd64\.zip|linux-amd64\.tar\.gz)$,,200,esptool for flashing ESP32 boards
+github,raspberry-pi,raspberrypi/rpi-imager,(?i)\.(exe|appimage)$,(?i)(arm|aarch|debug),200,Raspberry Pi Imager for Windows and Linux
+url,raspberry-pi,https://downloads.raspberrypi.com/raspios_lite_arm64_latest,,,1500,Raspberry Pi OS Lite 64-bit image to rebuild a card or SSD
+github,meshtastic,meshtastic/firmware,^firmware-(esp32|esp32s3|esp32c3)-.*\.zip$,,600,Meshtastic firmware for ESP32 boards
+github,meshtastic,meshtastic/Meshtastic-Android,(?i)\.apk$,(?i)debug,300,Meshtastic Android app

@@ -29,6 +29,7 @@ done
 [[ -z "${POWER_PIN:-}" || "${POWER_PIN}" =~ ^[A-Za-z0-9]{4,32}$ ]] || die "POWER_PIN must be empty or 4-32 letters and numbers."
 [[ "${POWER_BUTTON:-true}" == "true" || "${POWER_BUTTON}" == "false" ]] || die "POWER_BUTTON must be true or false."
 [[ "${INSTALL_LANDMARKS:-false}" == "true" || "${INSTALL_LANDMARKS:-false}" == "false" ]] || die "INSTALL_LANDMARKS must be true or false."
+[[ -z "${MY_FILES_PASSWORD:-}" || ( ${#MY_FILES_PASSWORD} -ge 8 && ${#MY_FILES_PASSWORD} -le 64 ) ]] || die "MY_FILES_PASSWORD must be empty or 8-64 characters."
 [[ "${HOTSPOT_ADDRESS}" == "10.10.10.1/24" ]] || die "HOTSPOT_ADDRESS must remain 10.10.10.1/24 because the offline portal uses it as its recovery address."
 
 if [[ -r /proc/device-tree/model ]]; then
@@ -62,12 +63,14 @@ prepper_apt_install \
 
 install -d -m 0755 /etc/prepper-library /opt/prepper-library /usr/share/prepper-portal /usr/share/prepper-no-content
 install -d -m 0755 /srv/prepper-library/kiwix /srv/prepper-library/manuals /srv/prepper-library/maps
+install -d -m 0755 /srv/prepper-library/toolbox
 install -d -m 0755 /var/lib/prepper-library /var/log/prepper-library
 
 install -m 0600 "${CONFIG_FILE}" /etc/prepper-library/config.env
 install -m 0644 "${PROJECT_DIR}/VERSION" /etc/prepper-library/version
 install -m 0644 "${PROJECT_DIR}/content/kiwix-manifest.csv" /etc/prepper-library/kiwix-manifest.csv
 install -m 0644 "${PROJECT_DIR}/content/documents-manifest.csv" /etc/prepper-library/documents-manifest.csv
+install -m 0644 "${PROJECT_DIR}/content/toolbox-manifest.csv" /etc/prepper-library/toolbox-manifest.csv
 install -m 0644 "${PROJECT_DIR}/content/romania-region.geojson" /etc/prepper-library/romania-region.geojson
 for portal_asset in index.html guide.html library.html style.css app.js library.js costa-logo.png; do
   install -m 0644 \
@@ -105,12 +108,33 @@ for script in \
   prepper-build-catalog prepper-reindex \
   prepper-download-maps prepper-kiwix-start prepper-healthcheck \
   prepper-firstboot prepper-prepare-image prepper-download-landmarks prepper-landmarks-serve \
-  prepper-power-serve; do
+  prepper-power-serve prepper-download-toolbox; do
   install -m 0755 "${PROJECT_DIR}/scripts/${script}" "/usr/local/sbin/${script}"
 done
 install -m 0644 "${PROJECT_DIR}/ai/src/aifeow/landmarks.py" /opt/prepper-library/landmarks.py
 install -d -m 0755 /opt/prepper-library/landmark-release
 cp -a "${PROJECT_DIR}/content/landmarks/." /opt/prepper-library/landmark-release/
+
+# "My files": a folder for your own installers, PDFs and photos. Copy files in
+# over SFTP as the "prepper" user. The web page is private unless
+# MY_FILES_PASSWORD is set, then it asks for user "files" and that password.
+if id prepper >/dev/null 2>&1; then
+  install -d -m 0755 -o prepper -g prepper /srv/prepper-library/my-files
+else
+  install -d -m 0755 /srv/prepper-library/my-files
+fi
+install -d -m 0755 /etc/nginx/snippets
+if [[ -n "${MY_FILES_PASSWORD:-}" ]]; then
+  printf 'files:%s\n' "$(printf '%s' "${MY_FILES_PASSWORD}" | openssl passwd -apr1 -stdin)" \
+    >/etc/nginx/prepper-my-files.htpasswd
+  chown root:www-data /etc/nginx/prepper-my-files.htpasswd
+  chmod 0640 /etc/nginx/prepper-my-files.htpasswd
+  printf 'auth_basic "My files";\nauth_basic_user_file /etc/nginx/prepper-my-files.htpasswd;\n' \
+    >/etc/nginx/snippets/prepper-my-files-auth.conf
+else
+  rm -f /etc/nginx/prepper-my-files.htpasswd
+  printf 'deny all;\n' >/etc/nginx/snippets/prepper-my-files-auth.conf
+fi
 
 install -m 0644 "${PROJECT_DIR}/nginx/prepper-library.conf" /etc/nginx/sites-available/prepper-library
 ln -sfn /etc/nginx/sites-available/prepper-library /etc/nginx/sites-enabled/prepper-library

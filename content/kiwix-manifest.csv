@@ -43,3 +43,10 @@ full,false,stack-earth-science,https://download.kiwix.org/zim/stack_exchange/,ea
 full,false,survivor-library,https://download.kiwix.org/zim/zimit/,survivorlibrary\.com_en_all_[0-9]{4}-[0-9]{2}[a-z]?\.zim,Large historical library of agriculture trades engineering and self-reliance books
 full,false,khan-academy,https://download.kiwix.org/zim/other/,khanacademy_en_all_[0-9]{4}-[0-9]{2}[a-z]?\.zim,Full Khan Academy mathematics science economics and computing
 full,false,gutenberg,https://download.kiwix.org/zim/gutenberg/,gutenberg_en_all_[0-9]{4}-[0-9]{2}[a-z]?\.zim,Project Gutenberg English books
+full,false,stack-arduino,https://download.kiwix.org/zim/stack_exchange/,arduino\.stackexchange\.com_en_all_[0-9]{4}-[0-9]{2}[a-z]?\.zim,Arduino questions and answers
+full,false,stack-raspberrypi,https://download.kiwix.org/zim/stack_exchange/,raspberrypi\.stackexchange\.com_en_all_[0-9]{4}-[0-9]{2}[a-z]?\.zim,Raspberry Pi questions and answers
+full,false,stack-3dprinting,https://download.kiwix.org/zim/stack_exchange/,3dprinting\.stackexchange\.com_en_all_[0-9]{4}-[0-9]{2}[a-z]?\.zim,3D printing questions and answers
+full,false,devdocs-python,https://download.kiwix.org/zim/devdocs/,devdocs_en_python_[0-9]{4}-[0-9]{2}[a-z]?\.zim,Python documentation
+full,false,devdocs-c,https://download.kiwix.org/zim/devdocs/,devdocs_en_c_[0-9]{4}-[0-9]{2}[a-z]?\.zim,C language reference
+full,false,devdocs-cpp,https://download.kiwix.org/zim/devdocs/,devdocs_en_cpp_[0-9]{4}-[0-9]{2}[a-z]?\.zim,C++ reference used for Arduino and ESP32 code
+full,false,devdocs-bash,https://download.kiwix.org/zim/devdocs/,devdocs_en_bash_[0-9]{4}-[0-9]{2}[a-z]?\.zim,Bash shell manual

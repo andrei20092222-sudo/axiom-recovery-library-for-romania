@@ -84,6 +84,11 @@ CURRENT_LABEL='Verifying offline maps'
 write_state downloading "${CURRENT_STAGE}" "${CURRENT_LABEL}"
 /usr/local/sbin/prepper-download-maps
 
+CURRENT_STAGE=toolbox
+CURRENT_LABEL='Downloading installers and firmware for your projects'
+write_state downloading "${CURRENT_STAGE}" "${CURRENT_LABEL}"
+/usr/local/sbin/prepper-download-toolbox || true
+
 CURRENT_STAGE=index
 CURRENT_LABEL='Building the local search catalog'
 write_state downloading "${CURRENT_STAGE}" "${CURRENT_LABEL}"

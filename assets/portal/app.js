@@ -103,6 +103,14 @@
     });
   }
 
+  const myFilesCard = document.getElementById('my-files-card');
+  if (myFilesCard) {
+    // The page answers 401 when it is switched on with a password and 403 when it is off.
+    fetch('/my-files/', { method: 'HEAD' })
+      .then((response) => { if (response.status === 200 || response.status === 401) myFilesCard.hidden = false; })
+      .catch(() => {});
+  }
+
   const statusGrid = document.getElementById('status-grid');
   if (!statusGrid) return;
 

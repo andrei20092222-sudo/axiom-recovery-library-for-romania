@@ -55,3 +55,15 @@ because it contains no Romanian places. Set `INSTALL_LANDMARKS=true` in
 `prepper-config.env` to download it anyway. The Romania map needs only a few GiB,
 so the map step now asks for 10 GiB free instead of 64 GiB.
 
+
+## Tinkerer references, Toolbox and My files
+
+**Reference collections.** The `full`, `sd512` and `sd256` profiles also try to download Arduino, Raspberry Pi and 3D printing Stack Exchange archives and DevDocs for Python, C, C++ and Bash. They are optional. If a file name does not exist on download.kiwix.org, that row is logged and skipped.
+
+**Toolbox** (`/toolbox/` on the portal, `/srv/prepper-library/toolbox` on the drive). At the end of the first-boot download the Pi fetches the latest releases of PrusaSlicer, Arduino IDE 2, esptool, Raspberry Pi Imager, the Meshtastic firmware and Android app, and Raspberry Pi OS Lite 64-bit. The list is `content/toolbox-manifest.csv` (columns: kind, category, source, include regex, exclude regex, max size in MiB, description). Add or remove rows there. A row that finds no matching file is skipped and never stops the install. `SOURCES.txt` in the toolbox folder records where each file came from. Arduino IDE alone cannot compile for ESP32 offline: install the ESP32 board package once while you have internet.
+
+**My files** (`/srv/prepper-library/my-files`). A folder for your own installers, PDFs and photos. Nothing in this project ever deletes or rewrites it.
+
+- Add files with SFTP (WinSCP, FileZilla) as user `prepper` to `box.local` or `10.10.10.1`, or with `scp`.
+- The portal page `/my-files/` is switched off by default, because anyone on the Wi-Fi could browse your photos. To switch it on, set `MY_FILES_PASSWORD=` (8-64 characters) in `prepper-config.env`. The page then asks for user `files` and that password. The portal shows the "My files" card only when the page is switched on.
+- The drive is a single copy. Keep a backup of anything you cannot replace somewhere else as well.
