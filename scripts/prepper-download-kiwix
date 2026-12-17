@@ -201,7 +201,7 @@ def selected(row_profile: str, requested_profile: str, collection: str) -> bool:
 def main() -> int:
     profile = sys.argv[1] if len(sys.argv) > 1 else "full"
     plan_only = "--plan" in sys.argv[2:]
-    if os.geteuid() != 0 and not plan_only:
+    if not plan_only and os.geteuid() != 0:
         print("Run with sudo.", file=sys.stderr)
         return 2
     if profile not in PROFILES:
