@@ -1,0 +1,55 @@
+OFF-GRID ELECTRONICS ARCHIVE - READ THIS FIRST
+==============================================
+
+The four PDFs in this folder are quick-reference summaries. They are handy,
+but they are summaries, not the manufacturers' own documents. The real
+datasheets are in the other toolbox folders (datasheets-power, datasheets-mcu,
+datasheets-radio, datasheets-parts) when their downloads worked.
+
+When a summary and a datasheet disagree, trust the datasheet.
+When the part in your hand is a clone or a module, trust the marking on the
+part and a multimeter over both.
+
+Corrections and warnings (Vol. 1 and Vol. 3)
+--------------------------------------------
+
+1. 2N2222 / PN2222A pinout (Vol. 3, transistor table and pinout sketch)
+   The sheet lists "PN2222A / 2N2222: 1:E 2:B 3:C" (flat face, left to right).
+   That is true for the PN2222A. The P2N2222A (ON Semi datasheet in
+   datasheets-parts) is the other way round: C B E. The metal-can 2N2222 has a
+   different pinout again. TO-92 pinouts differ by manufacturer, so check the
+   marking, the datasheet, and test with a multimeter in diode mode before
+   you power anything.
+
+2. BS170 does NOT have the same pinout as 2N7000 (Vol. 3, small MOSFET row)
+   The sheet groups "2N7000 / BS170" under one pinout (S G D, flat face, left
+   to right). That is the 2N7000 in the ON Semi datasheet. The BS170 is
+   normally the reverse: D G S. Check the datasheet for the exact part and
+   maker. A MOSFET wired backwards usually conducts all the time through its
+   body diode, or dies.
+
+3. LiFePO4 state-of-charge table (Vol. 1, battery voltage table)
+   The 0% / cut-off value for 4S LiFePO4 is given as a loose range
+   (10.00 - 12.0 V). LiFePO4 voltage is very flat between about 20% and 90%
+   charge, so voltage alone is a poor fuel gauge. Use the cut-off voltage of
+   your own BMS or cells, and treat the percentages as rough.
+
+4. XL4015 bare-chip pin order (Vol. 1, section 1.1)
+   The sheet gives pins 1 GND, 2 FB, 3 SW, 4 VC, 5 VIN. We could not confirm
+   this against the manufacturer's datasheet. Check the datasheet in
+   datasheets-power before wiring a bare chip. This does not matter for the
+   ready-made XL4015 modules, which are already wired.
+
+General rules that always apply
+-------------------------------
+
+- Never connect a lithium cell without protection (BMS or protection board).
+- Measure with a multimeter before connecting a new regulator to an
+  expensive board. Set the output voltage first, with no load.
+- ESP32 / ESP8266 pins are 3.3 V only.
+
+Where the files came from
+-------------------------
+
+The four PDFs were supplied by the owner of this box. Their text was
+spot-checked, but not every number was verified.

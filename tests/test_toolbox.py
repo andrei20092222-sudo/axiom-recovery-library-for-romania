@@ -67,7 +67,9 @@ class ManifestTests(unittest.TestCase):
                 if row["exclude"]:
                     re.compile(row["exclude"])
             else:
-                self.assertTrue(row["source"].startswith("https://"))
+                self.assertTrue(row["source"].split())
+                for address in row["source"].split():
+                    self.assertTrue(address.startswith("https://"), address)
 
 
 class RunTests(unittest.TestCase):
@@ -167,3 +169,50 @@ class FetchAndProbeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FallbackTests(unittest.TestCase):
+    ROW = {"kind": "url", "category": "datasheets-power", "include": "", "exclude": "",
+           "max_mib": "60", "description": "x"}
+
+    def run_process(self, source, probe, aria):
+        row = dict(self.ROW, source=source)
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.object(TOOLBOX, "DEST", Path(tmp)), \
+                patch.object(TOOLBOX, "RESERVE_GIB", 0), \
+                patch.object(TOOLBOX, "probe", probe), \
+                patch.object(TOOLBOX, "request", side_effect=OSError("no network")), \
+                patch.object(TOOLBOX.subprocess, "run", aria):
+            try:
+                done = TOOLBOX.process(row)
+            finally:
+                names = sorted(p.name for p in (Path(tmp) / "datasheets-power").iterdir())
+            return done, names
+
+    @staticmethod
+    def aria_for(bodies):
+        def run(command, check=True):
+            url = command[-1]
+            folder = Path(command[command.index("--dir") + 1])
+            (folder / command[command.index("--out") + 1]).write_bytes(bodies[url])
+        return run
+
+    def test_second_address_is_used_when_the_first_gives_html(self):
+        bodies = {"https://a.test/x.pdf": b"<html>denied</html>", "https://b.test/lit/pdf/slvs044": b"%PDF-1.7 ok"}
+        done, names = self.run_process(
+            "https://a.test/x.pdf https://b.test/lit/pdf/slvs044",
+            lambda url: (url, 0), self.aria_for(bodies))
+        self.assertEqual(done[0][1], "slvs044.pdf")
+        self.assertEqual(names, ["slvs044.pdf"])
+
+    def test_every_address_failing_reports_all_hosts(self):
+        bodies = {"https://a.test/x.pdf": b"nope", "https://b.test/y.pdf": b"nope"}
+        with self.assertRaisesRegex(ValueError, r"a\.test.*b\.test"):
+            self.run_process("https://a.test/x.pdf https://b.test/y.pdf",
+                             lambda url: (url, 0), self.aria_for(bodies))
+
+    def test_http_address_is_refused_but_next_one_still_tried(self):
+        bodies = {"https://b.test/y.pdf": b"%PDF-1.4"}
+        done, _ = self.run_process("http://a.test/x.pdf https://b.test/y.pdf",
+                                   lambda url: (url, 0), self.aria_for(bodies))
+        self.assertEqual(done[0][1], "y.pdf")

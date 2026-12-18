@@ -71,6 +71,11 @@ install -m 0644 "${PROJECT_DIR}/VERSION" /etc/prepper-library/version
 install -m 0644 "${PROJECT_DIR}/content/kiwix-manifest.csv" /etc/prepper-library/kiwix-manifest.csv
 install -m 0644 "${PROJECT_DIR}/content/documents-manifest.csv" /etc/prepper-library/documents-manifest.csv
 install -m 0644 "${PROJECT_DIR}/content/toolbox-manifest.csv" /etc/prepper-library/toolbox-manifest.csv
+install -d -m 0755 /srv/prepper-library/toolbox/reference
+if [[ -d "${PROJECT_DIR}/content/reference" ]]; then
+  find "${PROJECT_DIR}/content/reference" -maxdepth 1 -type f \( -name '*.pdf' -o -name '*.txt' \) \
+    -exec install -m 0644 {} /srv/prepper-library/toolbox/reference/ \;
+fi
 install -m 0644 "${PROJECT_DIR}/content/romania-region.geojson" /etc/prepper-library/romania-region.geojson
 for portal_asset in index.html guide.html library.html style.css app.js library.js costa-logo.png; do
   install -m 0644 \

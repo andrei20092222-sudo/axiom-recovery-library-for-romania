@@ -141,10 +141,11 @@ def probe(url):
     raise last_error
 
 
-def url_items(row):
-    if urllib.parse.urlsplit(row["source"]).scheme != "https":
+def url_items(row, source=None):
+    source = source or row["source"]
+    if urllib.parse.urlsplit(source).scheme != "https":
         raise ValueError("only https sources are allowed")
-    final, size = probe(row["source"])
+    final, size = probe(source)
     if urllib.parse.urlsplit(final).scheme != "https":
         raise ValueError("the address redirected to a non-https location")
     if size > int(row["max_mib"]) * 1024**2:
@@ -158,7 +159,10 @@ def url_items(row):
                 sha256 = first[0].lower()
         except (urllib.error.URLError, OSError):
             pass
-    return [{"name": safe_name(urllib.parse.urlsplit(final).path), "size": size,
+    name = safe_name(urllib.parse.urlsplit(final).path)
+    if row["category"].startswith("datasheets-") and not name.lower().endswith(".pdf"):
+        name += ".pdf"
+    return [{"name": name, "size": size,
              "url": final, "sha256": sha256}], ""
 
 
@@ -167,12 +171,32 @@ def process(row):
         raise ValueError("bad category")
     folder = DEST / row["category"]
     folder.mkdir(mode=0o755, parents=True, exist_ok=True)
-    items, tag = github_items(row) if row["kind"] == "github" else url_items(row)
-    done = []
-    for item in items:
-        fetch(item, folder, int(row["max_mib"]) * 1024**2)
-        done.append((row["category"], item["name"], item["url"], tag))
-    return done
+    limit = int(row["max_mib"]) * 1024**2
+    if row["kind"] == "github":
+        candidates = [github_items(row)]
+    else:
+        candidates = None
+    if candidates is not None:
+        done = []
+        for item in candidates[0][0]:
+            fetch(item, folder, limit)
+            done.append((row["category"], item["name"], item["url"], candidates[0][1]))
+        return done
+    # A url row may list several addresses separated by spaces: the first one that
+    # delivers a valid file wins, the others are only tried when it fails.
+    errors = []
+    for source in row["source"].split():
+        try:
+            items, tag = url_items(row, source)
+            done = []
+            for item in items:
+                fetch(item, folder, limit)
+                done.append((row["category"], item["name"], item["url"], tag))
+            return done
+        except (OSError, ValueError, LookupError, subprocess.CalledProcessError,
+                urllib.error.URLError) as error:
+            errors.append(f"{urllib.parse.urlsplit(source).hostname}: {error}")
+    raise ValueError("; ".join(errors) or "no address given")
 
 
 def main():
@@ -186,7 +210,7 @@ def main():
             rows = list(csv.DictReader(stream))
         downloaded, failed, details = [], [], []
         for row in rows:
-            label = f"{row['kind']}:{row['source']}"
+            label = f"{row['kind']}:{row['source'].split()[0] if row['source'].split() else ''}"
             try:
                 if row["kind"] not in {"github", "url"}:
                     raise ValueError("kind must be github or url")
