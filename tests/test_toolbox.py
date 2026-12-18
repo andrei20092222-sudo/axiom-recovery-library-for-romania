@@ -106,5 +106,64 @@ class RunTests(unittest.TestCase):
             self.assertEqual(TOOLBOX.main(), 0)
 
 
+class FetchAndProbeTests(unittest.TestCase):
+    def fake_aria(self, content):
+        def run(command, check=True):
+            folder = Path(command[command.index("--dir") + 1])
+            (folder / command[command.index("--out") + 1]).write_bytes(content)
+        return run
+
+    def test_html_error_page_saved_as_pdf_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            item = {"name": "a.pdf", "size": 0, "url": "https://example.test/a.pdf", "sha256": ""}
+            with patch.object(TOOLBOX, "RESERVE_GIB", 0), \
+                    patch.object(TOOLBOX.subprocess, "run", self.fake_aria(b"<html>Access Denied</html>")):
+                with self.assertRaisesRegex(ValueError, "not a PDF"):
+                    TOOLBOX.fetch(item, Path(tmp), 60 * 1024**2)
+            self.assertEqual(list(Path(tmp).iterdir()), [])
+
+    def test_real_pdf_with_unknown_size_is_kept(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            item = {"name": "a.pdf", "size": 0, "url": "https://example.test/a.pdf", "sha256": ""}
+            with patch.object(TOOLBOX, "RESERVE_GIB", 0), \
+                    patch.object(TOOLBOX.subprocess, "run", self.fake_aria(b"%PDF-1.7 body")):
+                self.assertTrue(TOOLBOX.fetch(item, Path(tmp), 60 * 1024**2))
+            self.assertEqual((Path(tmp) / "a.pdf").read_bytes(), b"%PDF-1.7 body")
+            self.assertFalse((Path(tmp) / "a.pdf.part").exists())
+
+    def test_oversized_download_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            item = {"name": "a.pdf", "size": 0, "url": "https://example.test/a.pdf", "sha256": ""}
+            with patch.object(TOOLBOX, "RESERVE_GIB", 0), \
+                    patch.object(TOOLBOX.subprocess, "run", self.fake_aria(b"%PDF-" + b"x" * 2000)):
+                with self.assertRaisesRegex(ValueError, "larger than"):
+                    TOOLBOX.fetch(item, Path(tmp), 1024)
+
+    def test_probe_falls_back_to_get_when_head_is_refused(self):
+        import http.server
+        import threading
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_HEAD(self):
+                self.send_response(405)
+                self.end_headers()
+
+            def do_GET(self):
+                self.send_response(200)
+                self.send_header("Content-Length", "1234")
+                self.end_headers()
+                self.wfile.write(b"x" * 1234)
+
+            def log_message(self, *args):
+                pass
+
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        url = f"http://127.0.0.1:{server.server_address[1]}/part.pdf"
+        self.assertEqual(TOOLBOX.probe(url), (url, 1234))
+
+
 if __name__ == "__main__":
     unittest.main()

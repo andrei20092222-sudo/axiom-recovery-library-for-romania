@@ -84,3 +84,12 @@ The portal footer has a **Maintenance** button next to **Power options**. It off
 - **Show download log** shows the last 80 lines of the download log as plain text.
 
 There is no free-form console on purpose. Editing a list file (for example `/etc/prepper-library/kiwix-manifest.csv`) still needs SSH as `prepper`.
+
+## Datasheets
+
+The toolbox also collects about 40 datasheets into `datasheets-power`, `datasheets-mcu`, `datasheets-radio` and `datasheets-parts` (LM2596, XL4015, MT3608, TP4056, IP5306, BQ25895, ESP32 family, ATmega328P, RP2040 and Pico boards, Si473x and TEA5767 radios, SX1276, common MOSFETs, transistors and logic chips). Most links are manufacturer PDFs. A few are copies hosted by distributors or schools, noted in the list.
+
+- Links for TI, ST and the Raspberry Pi pages for RP2040, Pico W, RP2350 and Pi 3B+ come from the vendors' usual address patterns and were not confirmed. Some manufacturers also refuse automated downloads. Anything that fails shows in the portal's download report.
+- The downloader refuses a ".pdf" that is not actually a PDF (for example an "access denied" page).
+- For any part that is missing, drop the PDF into `/srv/prepper-library/my-files` over SFTP. To add more, put a `url` row in `/etc/prepper-library/toolbox-manifest.csv` (kind, category, address, empty, empty, max size in MiB, description) and press Retry downloads in the Maintenance box.
+

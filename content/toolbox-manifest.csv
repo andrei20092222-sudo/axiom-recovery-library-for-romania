@@ -6,3 +6,44 @@ github,raspberry-pi,raspberrypi/rpi-imager,(?i)\.(exe|appimage)$,(?i)(arm|aarch|
 url,raspberry-pi,https://downloads.raspberrypi.com/raspios_lite_arm64_latest,,,1500,Raspberry Pi OS Lite 64-bit image to rebuild a card or SSD
 github,meshtastic,meshtastic/firmware,^firmware-(esp32|esp32s3|esp32c3)-.*\.zip$,,600,Meshtastic firmware for ESP32 boards
 github,meshtastic,meshtastic/Meshtastic-Android,(?i)\.apk$,(?i)debug,300,Meshtastic Android app
+url,datasheets-power,https://www.ti.com/lit/ds/symlink/lm2596.pdf,,,60,LM2596 3A buck regulator (TI)
+url,datasheets-power,https://handsontec.com/dataspecs/IC/XL4015.pdf,,,60,XL4015 5A buck converter
+url,datasheets-power,https://cdn.shopify.com/s/files/1/1509/1638/files/MT3608_Step_Up_Converter_Datenblatt_AZ-Delivery_Vertriebs_GmbH.pdf,,,60,MT3608 boost converter module
+url,datasheets-power,https://files.waveshare.com/upload/b/b8/AMS1117-datasheet.pdf,,,60,AMS1117 LDO regulator
+url,datasheets-power,https://www.mikrocontroller.net/attachment/273612/TP4056.pdf,,,60,TP4056 Li-ion charger
+url,datasheets-power,https://electrokit.com/upload/quick/12/91/662c_IP5306.pdf,,,60,IP5306 power bank SoC
+url,datasheets-power,https://uelectronics.com/wp-content/uploads/2021/05/Datasheet-DW01A.pdf,,,60,DW01A battery protection
+url,datasheets-power,https://www.ti.com/lit/ds/symlink/bq25895.pdf,,,60,BQ25895 charger with boost (TI)
+url,datasheets-power,https://cdn.sparkfun.com/assets/b/b/2/c/b/MAX17048.pdf,,,60,MAX17048 fuel gauge
+url,datasheets-power,https://www.ti.com/lit/ds/symlink/ina219.pdf,,,60,INA219 current monitor (TI)
+url,datasheets-power,https://www.ti.com/lit/ds/symlink/lm317.pdf,,,60,LM317 adjustable regulator (TI)
+url,datasheets-power,https://www.st.com/resource/en/datasheet/l78.pdf,,,60,L78 7805 family regulators (ST)
+url,datasheets-mcu,https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf,,,60,ESP32 SoC
+url,datasheets-mcu,https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32_datasheet_en.pdf,,,60,ESP32-WROOM-32 module
+url,datasheets-mcu,https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32e_esp32-wroom-32ue_datasheet_en.pdf,,,60,ESP32-WROOM-32E module
+url,datasheets-mcu,https://www.espressif.com/en/support/documents/technical-documents/datasheets/ESP32-S3-Datasheet.pdf,,,60,ESP32-S3 SoC
+url,datasheets-mcu,https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf,,,60,ESP32-S3-WROOM-1 module
+url,datasheets-mcu,https://documentation.espressif.com/api/resource/doc/file/aYwvqd1B/FILE/esp32-c3_datasheet_en.pdf,,,60,ESP32-C3 SoC
+url,datasheets-mcu,https://www.espressif.com/sites/default/files/documentation/0a-esp8266ex_datasheet_en.pdf,,,60,ESP8266EX SoC
+url,datasheets-mcu,https://fab.cba.mit.edu/classes/863.17/EECS/people/akaspar/project/atmega328p-datasheet.pdf,,,60,ATmega328P (Arduino Uno and Nano) copy hosted by MIT
+url,datasheets-mcu,https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf,,,60,RP2040 chip (Raspberry Pi Pico)
+url,datasheets-mcu,https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf,,,60,Raspberry Pi Pico board
+url,datasheets-mcu,https://datasheets.raspberrypi.com/picow/pico-w-datasheet.pdf,,,60,Raspberry Pi Pico W board
+url,datasheets-mcu,https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf,,,60,RP2350 chip (Raspberry Pi Pico 2)
+url,datasheets-mcu,https://pip-assets.raspberrypi.com/categories/1005-raspberry-pi-pico-2/documents/RP-008299-DS-3-pico-2-datasheet.pdf,,,60,Raspberry Pi Pico 2 board
+url,datasheets-mcu,https://datasheets.raspberrypi.com/rpi3/raspberry-pi-3-b-plus-product-brief.pdf,,,60,Raspberry Pi 3 Model B+ product brief
+url,datasheets-radio,https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/data-sheets/Si4730-31-D50.pdf,,,60,Si4730/31 AM-FM receiver
+url,datasheets-radio,https://cdn.sparkfun.com/assets/a/d/3/5/b/AMFM_Si4730-31-34-35-D60.pdf,,,60,Si4730/31/34/35 full datasheet
+url,datasheets-radio,https://www.skyworksinc.com/-/media/skyworks/sL/documents/public/application-notes/aN332.pdf,,,60,AN332 Si47xx programming guide
+url,datasheets-radio,https://cdn.sparkfun.com/assets/4/5/f/a/d/TEA5767.pdf,,,60,TEA5767 FM radio chip
+url,datasheets-radio,https://cdn.sparkfun.com/assets/7/7/3/2/2/SX1276_Datasheet.pdf,,,60,SX1276 LoRa transceiver
+url,datasheets-parts,https://www.infineon.com/assets/row/public/documents/24/49/infineon-irlz44npbf-datasheet-en.pdf,,,60,IRLZ44N logic-level MOSFET
+url,datasheets-parts,https://www.infineon.com/assets/row/public/documents/24/49/infineon-irl540npbf-datasheet-en.pdf,,,60,IRL540N logic-level MOSFET
+url,datasheets-parts,https://aosmd.com/res/datasheets/AO3400.pdf,,,60,AO3400 small N-channel MOSFET
+url,datasheets-parts,https://www.onsemi.com/pdf/datasheet/p2n2222a-d.pdf,,,60,P2N2222A NPN transistor
+url,datasheets-parts,https://www.onsemi.com/pdf/datasheet/bc546-d.pdf,,,60,BC546/547/548 NPN transistors
+url,datasheets-parts,https://akizukidenshi.com/goodsaffix/ne555.pdf,,,60,NE555 timer
+url,datasheets-parts,https://www.ti.com/lit/ds/symlink/lm358.pdf,,,60,LM358 dual op-amp (TI)
+url,datasheets-parts,https://assets.nexperia.com/documents/data-sheet/74HC_HCT595.pdf,,,60,74HC595 shift register
+url,datasheets-parts,https://www.st.com/resource/en/datasheet/l298.pdf,,,60,L298 dual motor driver (ST)
+url,datasheets-parts,https://www.ti.com/lit/ds/symlink/uln2003a.pdf,,,60,ULN2003A Darlington driver (TI)

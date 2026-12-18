@@ -75,13 +75,19 @@ def sha256_of(path):
     return digest.hexdigest()
 
 
-def fetch(item, folder):
-    """Download one file into folder; returns True when the final file is present and valid."""
+def fetch(item, folder, max_bytes=None):
+    """Download one file into folder; returns True when the final file is present and valid.
+
+    item["size"] may be 0 when the server did not announce a size; the limit is then
+    checked after the download, using max_bytes.
+    """
     target = folder / item["name"]
-    if target.is_file() and target.stat().st_size == item["size"]:
+    if target.is_file() and target.stat().st_size > 0 and (
+        not item["size"] or target.stat().st_size == item["size"]
+    ):
         return True
-    free = shutil.disk_usage(folder).free
-    if free < RESERVE_GIB * 1024**3 + item["size"]:
+    need = item["size"] or max_bytes or 0
+    if shutil.disk_usage(folder).free < RESERVE_GIB * 1024**3 + need:
         raise OSError(f"not enough free space for {item['name']}")
     part = folder / (item["name"] + ".part")
     subprocess.run([
@@ -89,8 +95,17 @@ def fetch(item, folder):
         "--file-allocation=none", "--max-tries=5", "--retry-wait=10", "--summary-interval=60",
         f"--user-agent={USER_AGENT}", "--dir", str(folder), "--out", part.name, item["url"],
     ], check=True)
-    if part.stat().st_size != item["size"]:
+    actual = part.stat().st_size
+    if item["size"] and actual != item["size"]:
         raise ValueError(f"{item['name']} has the wrong size")
+    if max_bytes and actual > max_bytes:
+        part.unlink(missing_ok=True)
+        raise ValueError(f"{item['name']} is larger than the {max_bytes // 1024**2} MiB limit")
+    if item["name"].lower().endswith(".pdf"):
+        with part.open("rb") as stream:
+            if stream.read(5) != b"%PDF-":
+                part.unlink(missing_ok=True)
+                raise ValueError(f"{item['name']} is not a PDF (the site may have refused the download)")
     if item["sha256"] and sha256_of(part) != item["sha256"]:
         part.unlink(missing_ok=True)
         raise ValueError(f"{item['name']} did not match its published checksum")
@@ -112,22 +127,37 @@ def github_items(row):
     return items, release.get("tag_name", "")
 
 
+def probe(url):
+    """Return (final_url, size); size is 0 when the server does not announce one."""
+    last_error = None
+    for method in ("HEAD", "GET"):
+        try:
+            with request(url, method) as response:
+                return response.geturl(), int(response.headers.get("Content-Length") or 0)
+        except urllib.error.HTTPError as error:
+            last_error = error
+        except (urllib.error.URLError, OSError) as error:
+            last_error = error
+    raise last_error
+
+
 def url_items(row):
     if urllib.parse.urlsplit(row["source"]).scheme != "https":
         raise ValueError("only https sources are allowed")
-    with request(row["source"], "HEAD") as response:
-        final = response.geturl()
-        size = int(response.headers.get("Content-Length") or 0)
-    if size <= 0 or size > int(row["max_mib"]) * 1024**2:
-        raise ValueError("size is missing or above the limit")
+    final, size = probe(row["source"])
+    if urllib.parse.urlsplit(final).scheme != "https":
+        raise ValueError("the address redirected to a non-https location")
+    if size > int(row["max_mib"]) * 1024**2:
+        raise ValueError("size is above the limit")
     sha256 = ""
-    try:
-        with request(final + ".sha256") as response:
-            first = response.read(512).decode("ascii", "replace").split()
-        if first and re.fullmatch(r"[0-9a-fA-F]{64}", first[0]):
-            sha256 = first[0].lower()
-    except (urllib.error.URLError, OSError):
-        pass
+    if (urllib.parse.urlsplit(final).hostname or "").endswith("raspberrypi.com"):
+        try:
+            with request(final + ".sha256") as response:
+                first = response.read(512).decode("ascii", "replace").split()
+            if first and re.fullmatch(r"[0-9a-fA-F]{64}", first[0]):
+                sha256 = first[0].lower()
+        except (urllib.error.URLError, OSError):
+            pass
     return [{"name": safe_name(urllib.parse.urlsplit(final).path), "size": size,
              "url": final, "sha256": sha256}], ""
 
@@ -140,7 +170,7 @@ def process(row):
     items, tag = github_items(row) if row["kind"] == "github" else url_items(row)
     done = []
     for item in items:
-        fetch(item, folder)
+        fetch(item, folder, int(row["max_mib"]) * 1024**2)
         done.append((row["category"], item["name"], item["url"], tag))
     return done
 
