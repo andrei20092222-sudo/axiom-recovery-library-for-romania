@@ -50,3 +50,14 @@ full,false,devdocs-python,https://download.kiwix.org/zim/devdocs/,devdocs_en_pyt
 full,false,devdocs-c,https://download.kiwix.org/zim/devdocs/,devdocs_en_c_[0-9]{4}-[0-9]{2}[a-z]?\.zim,C language reference
 full,false,devdocs-cpp,https://download.kiwix.org/zim/devdocs/,devdocs_en_cpp_[0-9]{4}-[0-9]{2}[a-z]?\.zim,C++ reference used for Arduino and ESP32 code
 full,false,devdocs-bash,https://download.kiwix.org/zim/devdocs/,devdocs_en_bash_[0-9]{4}-[0-9]{2}[a-z]?\.zim,Bash shell manual
+full,false,wikibooks-ro,https://download.kiwix.org/zim/wikibooks/,wikibooks_ro_all_(maxi|nopic)_[0-9]{4}-[0-9]{2}[a-z]?\.zim,Romanian Wikibooks (name unverified)
+full,false,wiktionary-ro,https://download.kiwix.org/zim/wiktionary/,wiktionary_ro_all_(maxi|nopic)_[0-9]{4}-[0-9]{2}[a-z]?\.zim,Romanian Wiktionary (name unverified)
+full,false,wikivoyage-ro,https://download.kiwix.org/zim/wikivoyage/,wikivoyage_ro_all_(maxi|nopic)_[0-9]{4}-[0-9]{2}[a-z]?\.zim,Romanian Wikivoyage travel guide (name unverified)
+full,false,wikisource-ro,https://download.kiwix.org/zim/wikisource/,wikisource_ro_all_(maxi|nopic)_[0-9]{4}-[0-9]{2}[a-z]?\.zim,Romanian Wikisource library of texts (name unverified)
+full,false,archlinux-wiki,https://download.kiwix.org/zim/other/,archlinux_en_all_(maxi|nopic)_[0-9]{4}-[0-9]{2}[a-z]?\.zim,Arch Linux wiki: good Linux and Raspberry Pi reference (name unverified)
+full,false,stack-unix,https://download.kiwix.org/zim/stack_exchange/,unix\.stackexchange\.com_en_all_[0-9]{4}-[0-9]{2}[a-z]?\.zim,Unix and Linux questions and answers
+full,false,stack-medicalsciences,https://download.kiwix.org/zim/stack_exchange/,medicalsciences\.stackexchange\.com_en_all_[0-9]{4}-[0-9]{2}[a-z]?\.zim,Medical sciences questions and answers
+full,false,stack-robotics,https://download.kiwix.org/zim/stack_exchange/,robotics\.stackexchange\.com_en_all_[0-9]{4}-[0-9]{2}[a-z]?\.zim,Robotics and motor control questions and answers
+full,false,devdocs-javascript,https://download.kiwix.org/zim/devdocs/,devdocs_en_javascript_[0-9]{4}-[0-9]{2}[a-z]?\.zim,JavaScript reference
+full,false,devdocs-html,https://download.kiwix.org/zim/devdocs/,devdocs_en_html_[0-9]{4}-[0-9]{2}[a-z]?\.zim,HTML reference
+full,false,devdocs-css,https://download.kiwix.org/zim/devdocs/,devdocs_en_css_[0-9]{4}-[0-9]{2}[a-z]?\.zim,CSS reference
