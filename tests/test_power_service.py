@@ -213,3 +213,23 @@ class NginxProxyTests(unittest.TestCase):
             start = conf.index(f"location {location}")
             block = conf[start:conf.index("\n    }", start)]
             self.assertIn("proxy_set_header Host $http_host;", block, location)
+
+
+class MyFilesProbeTests(unittest.TestCase):
+    ROOT = Path(__file__).resolve().parents[1]
+
+    def test_portal_never_probes_the_password_protected_page(self):
+        script = (self.ROOT / "assets" / "portal" / "app.js").read_text()
+        self.assertIn("fetch('/my-files-status'", script)
+        self.assertNotIn("fetch('/my-files/'", script)
+
+    def test_status_location_exists_and_tolerates_a_missing_flag_file(self):
+        conf = (self.ROOT / "nginx" / "prepper-library.conf").read_text()
+        start = conf.index("location = /my-files-status")
+        block = conf[start:conf.index("\n    }", start)]
+        self.assertIn("prepper-my-files-flag*.conf", block)
+
+    def test_installer_writes_a_flag_for_both_cases(self):
+        script = (self.ROOT / "install.sh").read_text()
+        self.assertIn("return 204;", script)
+        self.assertIn("return 404;", script)

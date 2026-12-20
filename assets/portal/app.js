@@ -210,9 +210,11 @@
 
   const myFilesCard = document.getElementById('my-files-card');
   if (myFilesCard) {
-    // The page answers 401 when it is switched on with a password and 403 when it is off.
-    fetch('/my-files/', { method: 'HEAD' })
-      .then((response) => { if (response.status === 200 || response.status === 401) myFilesCard.hidden = false; })
+    // /my-files-status answers 204 when the My files page is switched on and 404 when it
+    // is off. Never probe /my-files/ itself: with a password it answers 401, and the
+    // browser would pop up a login box on every page load.
+    fetch('/my-files-status', { method: 'HEAD', cache: 'no-store' })
+      .then((response) => { if (response.status === 204) myFilesCard.hidden = false; })
       .catch(() => {});
   }
 

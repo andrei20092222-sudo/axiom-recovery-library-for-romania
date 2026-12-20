@@ -65,7 +65,7 @@ so the map step now asks for 10 GiB free instead of 64 GiB.
 **My files** (`/srv/prepper-library/my-files`). A folder for your own installers, PDFs and photos. Nothing in this project ever deletes or rewrites it.
 
 - Add files with SFTP (WinSCP, FileZilla) as user `prepper` to `box.local` or `10.10.10.1`, or with `scp`.
-- The portal page `/my-files/` is switched off by default, because anyone on the Wi-Fi could browse your photos. To switch it on, set `MY_FILES_PASSWORD=` (8-64 characters) in `prepper-config.env`. The page then asks for user `files` and that password. The portal shows the "My files" card only when the page is switched on.
+- The portal page `/my-files/` is switched off by default, because anyone on the Wi-Fi could browse your photos. To switch it on, set `MY_FILES_PASSWORD=` (8-64 characters) in `prepper-config.env`. The page then asks for user `files` and that password. The portal shows the "My files" card only when the page is switched on. It finds out through `/my-files-status` (204 = on, 404 = off), never by requesting `/my-files/` itself, because a request that answers "login required" makes the browser pop up a login box on every page load.
 - The drive is a single copy. Keep a backup of anything you cannot replace somewhere else as well.
 
 ## Seeing what failed

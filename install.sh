@@ -136,9 +136,11 @@ if [[ -n "${MY_FILES_PASSWORD:-}" ]]; then
   chmod 0640 /etc/nginx/prepper-my-files.htpasswd
   printf 'auth_basic "My files";\nauth_basic_user_file /etc/nginx/prepper-my-files.htpasswd;\n' \
     >/etc/nginx/snippets/prepper-my-files-auth.conf
+  printf 'return 204;\n' >/etc/nginx/snippets/prepper-my-files-flag.conf
 else
   rm -f /etc/nginx/prepper-my-files.htpasswd
   printf 'deny all;\n' >/etc/nginx/snippets/prepper-my-files-auth.conf
+  printf 'return 404;\n' >/etc/nginx/snippets/prepper-my-files-flag.conf
 fi
 
 install -m 0644 "${PROJECT_DIR}/nginx/prepper-library.conf" /etc/nginx/sites-available/prepper-library
