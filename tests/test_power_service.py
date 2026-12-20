@@ -202,3 +202,14 @@ class MaintenanceTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NginxProxyTests(unittest.TestCase):
+    def test_helper_locations_forward_the_browser_host(self):
+        # Without this, nginx sends Host 127.0.0.1:8092 and the helper's Origin check
+        # answers "Cross-site requests are not allowed." to every button.
+        conf = (Path(__file__).resolve().parents[1] / "nginx" / "prepper-library.conf").read_text()
+        for location in ("= /api/power", "= /api/maint"):
+            start = conf.index(f"location {location}")
+            block = conf[start:conf.index("\n    }", start)]
+            self.assertIn("proxy_set_header Host $http_host;", block, location)
