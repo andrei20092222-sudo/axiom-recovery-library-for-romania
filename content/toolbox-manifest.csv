@@ -47,7 +47,7 @@ url,datasheets-radio,https://www.skyworksinc.com/-/media/skyworks/sL/documents/p
 url,datasheets-radio,https://cdn.sparkfun.com/assets/4/5/f/a/d/TEA5767.pdf,,,60,TEA5767 FM radio chip
 url,datasheets-radio,https://cdn-shop.adafruit.com/product-files/5651/5651_tuner84_RDA5807M_datasheet_v1.pdf,,,60,RDA5807M FM tuner
 url,datasheets-radio,https://cdn.sparkfun.com/assets/7/7/3/2/2/SX1276_Datasheet.pdf,,,60,SX1276 LoRa transceiver
-url,datasheets-parts,https://www.infineon.com/assets/row/public/documents/24/49/infineon-irlz44npbf-datasheet-en.pdf https://www.vishay.com/docs/91328/sihlz44.pdf,,,60,IRLZ44N logic-level MOSFET
+url,datasheets-parts,https://www.infineon.com/assets/row/public/documents/24/49/infineon-irlz44npbf-datasheet-en.pdf https://www.farnell.com/datasheets/1445136.pdf https://docs.rs-online.com/3c0e/0900766b80117c08.pdf,,,60,IRLZ44N logic-level MOSFET
 url,datasheets-parts,https://www.vishay.com/docs/91300/irl540.pdf https://ece-classes.usc.edu/ee459/library/datasheets/IRL540.pdf https://www.infineon.com/assets/row/public/documents/24/49/infineon-irl540npbf-datasheet-en.pdf,,,60,IRL540N logic-level MOSFET
 url,datasheets-parts,https://www.infineon.com/assets/row/public/documents/24/49/infineon-irf9540npbf-datasheet-en.pdf https://logosfoundation.org/instrum_gwr/pianet/irf9540n.pdf,,,60,IRF9540N P-channel MOSFET
 url,datasheets-parts,https://aosmd.com/res/datasheets/AO3400.pdf,,,60,AO3400 small N-channel MOSFET
