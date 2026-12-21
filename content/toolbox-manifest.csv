@@ -1,5 +1,5 @@
 kind,category,source,include,exclude,max_mib,description
-github,3d-printing,prusa3d/PrusaSlicer,(?i)(win64|windows).*\.(zip|exe|msi)$|linux.*\.AppImage$,(?i)(arm|aarch|osx|macos|dmg|debug|symbols),500,PrusaSlicer for Windows and Linux
+github,3d-printing,prusa3d/PrusaSlicer,(?i)(win|windows).*\.(zip|exe|msi)$|\.AppImage$,(?i)(arm|aarch|osx|mac|dmg|debug|symbols|source|src),500,PrusaSlicer for Windows and Linux
 github,arduino-esp32,arduino/arduino-ide,(?i)(Windows_64bit\.(exe|msi)|Linux_64bit\.AppImage)$,(?i)(arm|debug),500,Arduino IDE 2 for Windows and Linux
 github,arduino-esp32,espressif/esptool,(?i)(windows-amd64\.zip|linux-amd64\.tar\.gz)$,,200,esptool for flashing ESP32 boards
 github,raspberry-pi,raspberrypi/rpi-imager,(?i)\.(exe|appimage)$,(?i)(arm|aarch|debug),200,Raspberry Pi Imager for Windows and Linux
@@ -12,7 +12,7 @@ url,datasheets-power,https://cdn.shopify.com/s/files/1/1509/1638/files/MT3608_St
 url,datasheets-power,https://files.waveshare.com/upload/b/b8/AMS1117-datasheet.pdf,,,60,AMS1117 LDO regulator
 url,datasheets-power,https://www.mikrocontroller.net/attachment/273612/TP4056.pdf https://dlnmh9ip6v2uc.cloudfront.net/datasheets/Prototyping/TP4056.pdf https://img.eecart.com/dev/file/part/spec/TP4056-XUNDE.pdf,,,60,TP4056 Li-ion charger
 url,datasheets-power,https://electrokit.com/upload/quick/12/91/662c_IP5306.pdf,,,60,IP5306 power bank SoC
-url,datasheets-power,https://uelectronics.com/wp-content/uploads/2021/05/Datasheet-DW01A.pdf,,,60,DW01A battery protection
+url,datasheets-power,https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/7158/5272_DW01.pdf https://atta.szlcsc.com/upload/public/pdf/source/20160616/1466072038371.pdf https://git.wmi.amu.edu.pl/s442333/EmpatycznyRobot_v2/raw/branch/master/datasheets/DW01.pdf https://uelectronics.com/wp-content/uploads/2021/05/Datasheet-DW01A.pdf,,,60,DW01A battery protection
 url,datasheets-power,https://www.ti.com/lit/ds/symlink/bq25895.pdf https://www.ti.com/lit/pdf/slusc88,,,60,BQ25895 charger with boost
 url,datasheets-power,https://cdn.sparkfun.com/assets/b/b/2/c/b/MAX17048.pdf,,,60,MAX17048 fuel gauge
 url,datasheets-power,https://www.ti.com/lit/ds/symlink/ina219.pdf https://www.ti.com/lit/pdf/sbos448,,,60,INA219 current monitor
@@ -25,9 +25,9 @@ url,datasheets-mcu,https://www.espressif.com/sites/default/files/documentation/e
 url,datasheets-mcu,https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32e_esp32-wroom-32ue_datasheet_en.pdf,,,60,ESP32-WROOM-32E module
 url,datasheets-mcu,https://documentation.espressif.com/esp32-wroom-32d_esp32-wroom-32u_datasheet_en.pdf,,,60,ESP32-WROOM-32D and 32U modules
 url,datasheets-mcu,https://www.espressif.com/sites/default/files/documentation/esp32-s2_datasheet_en.pdf https://documentation.espressif.com/esp32-s2_datasheet_en.pdf https://cdn.sparkfun.com/assets/7/8/e/4/f/esp32-s2_datasheet.pdf,,,60,ESP32-S2 SoC
-url,datasheets-mcu,https://www.espressif.com/en/support/documents/technical-documents/datasheets/ESP32-S3-Datasheet.pdf,,,60,ESP32-S3 SoC
+url,datasheets-mcu,https://documentation.espressif.com/esp32-s3_datasheet_en.pdf https://mouser.com/datasheet/2/891/Espressif_ESP32_S3_Datasheet-2904763.pdf https://elecrow.com/download/product/DTE32109M/esp32-s3_datasheet.pdf https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf,,,60,ESP32-S3 SoC
 url,datasheets-mcu,https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf,,,60,ESP32-S3-WROOM-1 module
-url,datasheets-mcu,https://documentation.espressif.com/api/resource/doc/file/aYwvqd1B/FILE/esp32-c3_datasheet_en.pdf,,,60,ESP32-C3 SoC
+url,datasheets-mcu,https://documentation.espressif.com/esp32-c3_datasheet_en.pdf https://www.espressif.com/sites/default/files/documentation/esp32-c3_datasheet_en.pdf https://documentation.espressif.com/api/resource/doc/file/aYwvqd1B/FILE/esp32-c3_datasheet_en.pdf,,,60,ESP32-C3 SoC
 url,datasheets-mcu,https://www.espressif.com/sites/default/files/documentation/0a-esp8266ex_datasheet_en.pdf,,,60,ESP8266EX SoC
 url,datasheets-mcu,https://fab.cba.mit.edu/classes/863.17/EECS/people/akaspar/project/atmega328p-datasheet.pdf https://www.e-lab.de/downloads/DOCs/mega328P.pdf,,,60,ATmega328P (Arduino Uno and Nano)
 url,datasheets-mcu,https://docs.arduino.cc/resources/datasheets/A000066-datasheet.pdf,,,60,Arduino Uno Rev3 board datasheet
@@ -42,14 +42,13 @@ url,datasheets-mcu,https://pip-assets.raspberrypi.com/categories/1088-raspberry-
 url,datasheets-mcu,https://datasheets.raspberrypi.com/rpi3/raspberry-pi-3-b-plus-product-brief.pdf,,,60,Raspberry Pi 3 Model B+ product brief
 url,datasheets-mcu,https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/5562/Carbon%20S2.pdf,,,60,GroundStudio Carbon S2 (ESP32-S2) board
 url,datasheets-mcu,https://raw.githubusercontent.com/GroundStudio/GroundStudio_Carbon_S2/main/Documentation/REV0.0.2/REV0.0.2%20UIECRE_GS%20Carbon%20S2%20Pinout%20REV%201.2.pdf,,,60,GroundStudio Carbon S2 pinout
-url,datasheets-radio,https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/data-sheets/Si4730-31-D50.pdf,,,60,Si4730/31 AM-FM receiver
 url,datasheets-radio,https://cdn.sparkfun.com/assets/a/d/3/5/b/AMFM_Si4730-31-34-35-D60.pdf,,,60,Si4730/31/34/35 full datasheet
 url,datasheets-radio,https://www.skyworksinc.com/-/media/skyworks/sL/documents/public/application-notes/aN332.pdf,,,60,AN332 Si47xx programming guide
 url,datasheets-radio,https://cdn.sparkfun.com/assets/4/5/f/a/d/TEA5767.pdf,,,60,TEA5767 FM radio chip
 url,datasheets-radio,https://cdn-shop.adafruit.com/product-files/5651/5651_tuner84_RDA5807M_datasheet_v1.pdf,,,60,RDA5807M FM tuner
 url,datasheets-radio,https://cdn.sparkfun.com/assets/7/7/3/2/2/SX1276_Datasheet.pdf,,,60,SX1276 LoRa transceiver
-url,datasheets-parts,https://www.infineon.com/assets/row/public/documents/24/49/infineon-irlz44npbf-datasheet-en.pdf,,,60,IRLZ44N logic-level MOSFET
-url,datasheets-parts,https://www.infineon.com/assets/row/public/documents/24/49/infineon-irl540npbf-datasheet-en.pdf,,,60,IRL540N logic-level MOSFET
+url,datasheets-parts,https://www.infineon.com/assets/row/public/documents/24/49/infineon-irlz44npbf-datasheet-en.pdf https://www.vishay.com/docs/91328/sihlz44.pdf,,,60,IRLZ44N logic-level MOSFET
+url,datasheets-parts,https://www.vishay.com/docs/91300/irl540.pdf https://ece-classes.usc.edu/ee459/library/datasheets/IRL540.pdf https://www.infineon.com/assets/row/public/documents/24/49/infineon-irl540npbf-datasheet-en.pdf,,,60,IRL540N logic-level MOSFET
 url,datasheets-parts,https://www.infineon.com/assets/row/public/documents/24/49/infineon-irf9540npbf-datasheet-en.pdf https://logosfoundation.org/instrum_gwr/pianet/irf9540n.pdf,,,60,IRF9540N P-channel MOSFET
 url,datasheets-parts,https://aosmd.com/res/datasheets/AO3400.pdf,,,60,AO3400 small N-channel MOSFET
 url,datasheets-parts,https://www.onsemi.com/download/data-sheet/pdf/bss138-d.pdf https://www.rcscomponents.kiev.ua/datasheets/bss138-d.pdf https://www.farnell.com/datasheets/2814349.pdf,,,60,BSS138 small N-channel MOSFET (level shifters)
@@ -58,7 +57,7 @@ url,datasheets-parts,https://www.onsemi.com/pdf/datasheet/bc546-d.pdf,,,60,BC546
 url,datasheets-parts,https://diotec.com/request/datasheet/1n4148.pdf https://pcprakt.userpage.fu-berlin.de/SKRIPT/M1/1N4148_diotec.pdf https://web.physics.ucsb.edu/~phys127A/lipman/handouts/datasheets/1n4148.pdf,,,60,1N4148 signal diode
 url,datasheets-parts,https://akizukidenshi.com/goodsaffix/ne555.pdf,,,60,NE555 timer
 url,datasheets-parts,https://www.ti.com/lit/ds/symlink/lm358.pdf https://people.ece.cornell.edu/land/courses/ece4760/FinalProjects/s2006/avh8_css34/avh8_css34/lm358.pdf,,,60,LM358 dual op-amp
-url,datasheets-parts,https://assets.nexperia.com/documents/data-sheet/74HC_HCT595.pdf,,,60,74HC595 shift register
+url,datasheets-parts,https://www.ti.com/lit/gpn/sn74hc595 https://www.farnell.com/datasheets/2342203.pdf https://assets.nexperia.com/documents/data-sheet/74HC_HCT595.pdf,,,60,74HC595 shift register
 url,datasheets-parts,https://www.st.com/resource/en/datasheet/l298.pdf https://www.ece.nus.edu.sg/ee3032/html/Common/L298datasheet.pdf,,,60,L298 dual motor driver
 url,datasheets-parts,https://www.ti.com/lit/ds/symlink/uln2003a.pdf https://led.det.polito.it/datasheet/uln2003a.pdf,,,60,ULN2003A Darlington driver
 url,datasheets-sensors,https://cdn.sparkfun.com/datasheets/Components/General%20IC/PS-MPU-6000A.pdf https://alliance.seas.upenn.edu/~medesign/wiki/uploads/Guides/MPU6050_datasheet.pdf,,,60,MPU-6050 gyro and accelerometer
